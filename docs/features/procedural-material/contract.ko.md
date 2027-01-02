@@ -72,6 +72,6 @@ rendering.source v1 → composition.library → 이름과 타입이 있는 입�
 | `@everlight/rendering/material`, `features` | [재질 생성자](../../../packages/rendering/src/features/material/index.ts), [공간 필드](../../../packages/rendering/src/features/field/index.ts), [원본과 컴파일](../../../packages/rendering/src/ir/source.ts) | 합성 호출의 포트와 출처, 기존 노드의 의미 기록, 표본·굽기·복원, 범용 이웃 연산과 실행 후보를 제공한다. |
 | 렌더 호스트와 통합 | [입력 연결](../../../packages/rendering/src/integration/binding.ts), [그래프의 갱신](../../../packages/rendering/src/compile/schedule.ts), [장치 관측](../../../packages/rendering/src/host/inspect.ts) | 동일 입력 판의 채널 집합과 가상 페이지를 게시하고 실패·폐기·회수 및 비용을 기록한다. |
 | 제작 도구 | [CLI](../../../packages/cli/src/main.ts), [에디터](../../../packages/editor/README.md), 렌더 원본 편집기 | 같은 조회·변경·검증을 호출한다. 화면 배치와 선택은 작품의 재질 선언과 분리한다. |
-| 작품과 평가 | [기존 예제](../../../examples/rendering/materials/concrete.ts), [비교 근거](verification/replay.ko.md) | 완성 재질, 변형, 장면과 참조 목록은 `examples/rendering/materials/`에 둔다. 범용 비교·탐색 도구는 제작 환경에서만 읽는다. MapSynth는 독립 대조 자료로 유지한다. |
+| 작품과 평가 | [기존 예제](../../../libraries/materials/concrete.ts), [비교 근거](verification/replay.ko.md) | 완성 재질과 변형은 [재질 라이브러리](../../../libraries/materials/README.md)에, 장면과 비교용 참조 목록은 `examples/rendering/materials/`에 둔다. 범용 비교·탐색 도구는 제작 환경에서만 읽는다. MapSynth는 독립 대조 자료로 유지한다. |
 
 새 최상위 패키지, 별도 그래프 편집 파일, 월드 전용 재질 실행기, Rust 의존성을 만들지 않는다. 이 설계에서 고른 이름·저장 규격·성능 한도와 점수선은 **후속 구현을 위한 설계값**이다. [현재 동작과 검증 경계](analysis.ko.md#checks), [실측과 목표의 구분](development.ko.md#evidence)을 유지한다.

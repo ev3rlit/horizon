@@ -6,7 +6,7 @@
 
 ## 1. 현재 선언과 실행 결과
 
-[카탈로그](../../../examples/rendering/materials/catalog/index.ts)의 Poly Haven 항목 878개를 읽었다. 608개에서 `pigmentGrain`과 `reliefGrain`이 모두 `field.detailBand@1`을 호출하고 `pores.amount`는 `reliefGrain`을 참조했다.
+[카탈로그](../../../libraries/materials/catalog/index.ts)의 Poly Haven 항목 878개를 읽었다. 608개에서 `pigmentGrain`과 `reliefGrain`이 모두 `field.detailBand@1`을 호출하고 `pores.amount`는 `reliefGrain`을 참조했다.
 
 | 두 호출의 zone 참조 | normalDepthM 기본값이 양수 | 기본값이 0 | 합계 |
 | --- | ---: | ---: | ---: |
@@ -38,7 +38,7 @@ node --import tsx --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { isDeepStrictEqual as same } from 'node:util'
 import * as material from '@everlight/rendering/material'
-import * as catalog from './examples/rendering/materials/catalog/index.ts'
+import * as catalog from './libraries/materials/catalog/index.ts'
 
 const ph = catalog.catalogEntries.filter(e => !e.family.startsWith('X'))
 const counts = [0, 0, 0, 0]
@@ -126,7 +126,7 @@ JS
 ```sh
 node docs/features/composition-search/material-04b.mjs
 node --import tsx --test \
-  examples/rendering/materials/catalog/{art,library}.test.ts \
+  libraries/materials/catalog/{art,library}.test.ts \
   packages/rendering/tests/{material-graph,procedural-research-search,procedural-research-quality,procedural-research-evidence}.test.ts \
   docs/features/procedural-material/catalog/microstructure/{combine,validation}.test.mjs
 ```

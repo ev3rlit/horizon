@@ -1,4 +1,5 @@
 // One hand-authored study of the selected brick. No candidate search or adoption.
+import { asset, assetPath } from '../reconstruction/assets.mjs'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import {
@@ -107,7 +108,7 @@ const choice = read(dir + '/selection.json')[3]
 assert.equal(choice.id, 'brick_4')
 assert.equal(choice.sha256, sha(file(3, 10)))
 const baseline = read(dir + '/brick_4-101.json').new
-const frozen = decoded(temp + '/brick_4-new.f32', read(dir + '/ir/brick_4.json'), baseline.sha256)
+const frozen = decoded(temp + '/brick_4-new.f32', asset('base', 'brick_4'), baseline.sha256)
 const spec = recipe(stage)
 const doc = build(ctx, spec, seed)
 const { surface, bytes } = bake(doc)
@@ -168,7 +169,8 @@ for (const k of [
   output.metrics[k] = [x.reference, before, x.candidate]
 }
 for (const [id, value] of Object.entries({ ir: doc, report: output })) {
-  const path = d + '/brick-' + stage + '-' + id + '.json'
+  const path =
+    id === 'ir' ? assetPath('edits', 'brick-' + stage + '-ir') : d + '/brick-' + stage + '-report.json'
   if (process.argv.includes('--record'))
     writeFileSync(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
   else assert.deepEqual(read(path), JSON.parse(JSON.stringify(value)))

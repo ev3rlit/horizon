@@ -8,7 +8,7 @@ import {
   catalogHost,
   catalogRevision,
   openCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 import { lines, read, hash } from '../improvement/reference.mjs'
 import { index, keyOf } from './prior.mjs'
 import { event } from './ledger.mjs'

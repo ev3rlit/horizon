@@ -9,7 +9,7 @@ import {
   catalogHost,
   catalogRevision,
   openCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog'
+} from '../../../../../libraries/materials/catalog'
 import { lines, hash } from './reference.mjs'
 const [root, ledger] = process.argv.slice(2)
 const load = (name: string, legacy = name) =>

@@ -39,7 +39,7 @@
 
 ### 1.2 안료와 요철이 같은 무늬를 쓰면 더 비슷해지는가
 
-[§12.2의 제안](proposal.ko.md#L270)대로 [두 호출](../../../examples/rendering/materials/catalog/art-detail.ts#L203)이 쓰는 신호를 비교했다. `inline(material)`만 한 대조군의 표본은 원본과 같았다. 이어 `pores.amount`의 참조 하나를 `reliefGrain.value`에서 `pigmentGrain.value`로 교체했다. 각 시드에서 두 후보의 색 배열은 일치했다.
+[§12.2의 제안](proposal.ko.md#L270)대로 [두 호출](../../../libraries/materials/catalog/art-detail.ts#L203)이 쓰는 신호를 비교했다. `inline(material)`만 한 대조군의 표본은 원본과 같았다. 이어 `pores.amount`의 참조 하나를 `reliefGrain.value`에서 `pigmentGrain.value`로 교체했다. 각 시드에서 두 후보의 색 배열은 일치했다.
 
 | 시드 | 분리한 평면 EMSS | 공유한 평면 EMSS | 공유 − 분리 |
 | ---: | ---: | ---: | ---: |

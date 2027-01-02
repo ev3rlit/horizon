@@ -88,7 +88,7 @@ node --import tsx --test docs/features/procedural-modeling/p2-*.probe.mts
 
 **한 스타일을 두 장면에 연결할 수 있는 범위.** [P1 검사 장면](../../../examples/procedural-modeling/verify-scene.ts)의 `inspection`에 월드 마모 슬롯과 [재질 레이어](../../../packages/rendering/src/features/material/surface.ts)를 연결했다. [문서 왕복 시험](p2-detail.probe.mts#L101)에서 기본 거칠기에 마모를 넣고 UV의 U = 0.5를 지나는 선에 `field.extra(0)`을 곱해 금속층의 마스크로 썼다. 직렬화와 복원 뒤 B01은 메시 3개·인스턴스 3개, B03은 메시 1개·인스턴스 8개다. 두 장면 모두 160 × 90, 지터 끔, 시간 0에서 GLSL·WGSL 기록 장치별로 `geometry.draw/sample` 명령이 들어 있는 프레임을 한 번씩 제출했다. 셰이더의 실제 실행 결과와 최종 거칠기는 아직 측정하지 않았다.
 
-[도장 예제](../../../examples/rendering/materials/paint.ts#L12)는 [금속](../../../examples/rendering/materials/metal.ts#L56)과 도료를 곡률·잡음으로 섞는다. `wear`는 수치 인수라 월드 필드 자체를 넘길 수 없다. [먼지 예제](../../../examples/rendering/materials/weather.scene.ts#L50)의 `surface.settle`과 함께 스타일 조합에 재사용할 수 있다. `paint({at: point.object({shared:true}), wear: 0.25, seed: 42})`를 `defineMaterial`로 감싸 JSON으로 복원하면 `opaque`·`solid` 집합과 `material.surface` 연결이 유지됐다. 완성 스타일은 B01과 B03 예제가 공유할 정의로 둘 수 있다.
+[도장 예제](../../../libraries/materials/paint.ts#L12)는 [금속](../../../libraries/materials/metal.ts#L56)과 도료를 곡률·잡음으로 섞는다. `wear`는 수치 인수라 월드 필드 자체를 넘길 수 없다. [먼지 예제](../../../examples/rendering/materials/weather.scene.ts#L50)의 `surface.settle`과 함께 스타일 조합에 재사용할 수 있다. `paint({at: point.object({shared:true}), wear: 0.25, seed: 42})`를 `defineMaterial`로 감싸 JSON으로 복원하면 `opaque`·`solid` 집합과 `material.surface` 연결이 유지됐다. 완성 스타일은 B01과 B03 예제가 공유할 정의로 둘 수 있다.
 
 | 같은 패널 선을 표현하는 후보 | 활용할 경로 | 예산을 줄이기 전에 확인할 차이 |
 | --- | --- | --- |

@@ -24,8 +24,8 @@
 
 | 책임 | 현재 쓸 수 있는 경로 | 연결할 부분 |
 | --- | --- | --- |
-| 원본과 후보 | 예제 [catalog.openCatalogEntry](../../../examples/rendering/materials/catalog/index.ts#L17) → 공개 [material.createMaterialGraph](../../../packages/rendering/src/features/material/graph.ts#L289) | 그래프 지문과 바꿀 호출 경로를 고정한다. 후보마다 같은 원본에서 `graph.propose`로 변경안을 만든다. |
-| 필드 합성 | [field.detailBand@1](../../../examples/rendering/materials/catalog/art-detail.ts#L10), [두 호출과 표면 연결](../../../examples/rendering/materials/catalog/art-detail.ts#L159) | 좌표·영역·시드를 유지한 채 신호를 공유하거나 분리한다. 실제 길이는 m, 강도는 비율로 구분한다. |
+| 원본과 후보 | 예제 [catalog.openCatalogEntry](../../../libraries/materials/catalog/index.ts#L17) → 공개 [material.createMaterialGraph](../../../packages/rendering/src/features/material/graph.ts#L289) | 그래프 지문과 바꿀 호출 경로를 고정한다. 후보마다 같은 원본에서 `graph.propose`로 변경안을 만든다. |
+| 필드 합성 | [field.detailBand@1](../../../libraries/materials/catalog/art-detail.ts#L10), [두 호출과 표면 연결](../../../libraries/materials/catalog/art-detail.ts#L159) | 좌표·영역·시드를 유지한 채 신호를 공유하거나 분리한다. 실제 길이는 m, 강도는 비율로 구분한다. |
 | 수치·구조 탐색 | [material.searchMaterials](../../../packages/rendering/src/features/material/research-search.ts#L174) | 구조 이름을 실제 편집 명령으로 해석할 책임은 호출자에게 있다. [기존 optimize 예제](../../../examples/rendering/materials/tool.ts#L241)의 모래·박리·색조 조합을 이 사례의 탐색 공간으로 교체한다. |
 | 관측·집계 | [material.bakeMaterial과 material.materialSamples](../../../packages/rendering/src/features/material/bake.ts#L61), [material.compareMaterial](../../../packages/rendering/src/features/material/research-quality.ts#L148), [조건별 집계](../../../packages/rendering/src/features/material/research-benchmark.ts#L28) | CPU 채널 비교와 실제 조명 캡처를 분리한다. 기존 집계처럼 `operation.collection.groupBy`와 `operation.compile`로 조건별 통계를 만들고, [04B 판정식](../procedural-material/catalog/microstructure/decision.mjs#L75)은 독립적으로 재생한다. |
 | 저장과 복원 | [material.packMaterialGraph와 material.restoreMaterialGraph](../../../packages/rendering/src/features/material/bundle.ts#L27) | 실행에 필요한 정의와 호스트 버전을 묶는다. 적용 조건, 부모, 실패 기록, 관측과 재사용 성적은 묶음 지문을 참조하는 별도 실험 기록에 둔다. |
@@ -51,7 +51,7 @@ layout.fill ─┬─ pigmentGrain (37.11 mm) → gradient → tint ──┐
 
 878개 중 두 호출이 있는 608개를 조사했다. **292개는 두 호출의 영역 참조가 다르고, 166개는 요철 깊이의 기본값이 0이다.** 두 조건은 26개에서 겹친다. 영역이 같고 깊이가 양수인 176개는 연결 비교를 시작하기 좋은 집합이다. 개별 후보의 적합성은 따로 검사한다.
 
-1. 영역이 다르면 같은 필드를 공유하는 순간 요철이 생기는 위치까지 이동할 수 있다. 영역을 고정한 실험에서는 직접 연결을 제외한다. 두 마스크를 보존하면서 노이즈만 공유할 수 있는지 [기존 정의](../../../examples/rendering/materials/catalog/art-detail.ts#L10)를 전개해 검토한다.
+1. 영역이 다르면 같은 필드를 공유하는 순간 요철이 생기는 위치까지 이동할 수 있다. 영역을 고정한 실험에서는 직접 연결을 제외한다. 두 마스크를 보존하면서 노이즈만 공유할 수 있는지 [기존 정의](../../../libraries/materials/catalog/art-detail.ts#L10)를 전개해 검토한다.
 2. 깊이가 0이면 신호를 바꿔도 표면에 드러나지 않을 수 있다. 깊이 변경이 허용된 실험에서만 유효 범위 안의 양수로 바꿔 기여를 대조한다. 나머지 270개에는 이 규칙을 강제로 적용하지 않는다.
 3. 다른 재질로 넘길 것은 두 신호의 역할·단위·연결 조건과 탐색 순서다. `layout.fill` 같은 지역 이름, 색 팔레트, 물리 크기, 적합 계수를 그대로 덮어쓰지 않는다. 연결을 전개할 때도 대상의 실제 포트와 의존성을 다시 확인한다.
 
@@ -72,7 +72,7 @@ layout.fill ─┬─ pigmentGrain (37.11 mm) → gradient → tint ──┐
 | 지식 재사용 | 새 원본에서 같은 구조·수치 공간을 열고, 한쪽에만 다른 재질에서 얻은 선택 규칙을 제공한다. 양쪽이 볼 수 있는 목표 표본은 같다. | 같은 평가 횟수에서의 통과 수와 첫 통과까지의 고비용 평가 횟수·시간을 비교한다. 재사용 때문에 악화된 재질과 규칙을 적용하지 못한 재질도 센다. |
 | 일반화 | 선택을 마친 뒤 봉인한 원본·시드·조명·시점에서 다시 평가한다. | 새 조건에서도 기존 통과 항목을 유지하는지 본다. 목표 원본으로 추가 적합했다면 그 결과는 적응 시험으로 분리한다. |
 
-[참조 등록과 분할 검사](../../../packages/rendering/src/features/material/research-reference.ts#L55)로 원본 ID·출처·파일 지문을 고정하고, [기존 품질 계약](../procedural-material/catalog/quality.ko.md)에 맞춰 실제 크기, 색 공간, 법선 방향과 높이 영점을 확인한다. 원본 픽셀은 평가 쪽에서만 읽는다. 이미 원본에 맞춰 만든 [카탈로그의 색과 보정값](../../../examples/rendering/materials/catalog/art.ts#L447)까지 포함한 상태로 시작했다면 기존 재질 개선으로 분류한다. 새 시드만으로 새 원본에 대한 일반화를 주장할 수 없다.
+[참조 등록과 분할 검사](../../../packages/rendering/src/features/material/research-reference.ts#L55)로 원본 ID·출처·파일 지문을 고정하고, [기존 품질 계약](../procedural-material/catalog/quality.ko.md)에 맞춰 실제 크기, 색 공간, 법선 방향과 높이 영점을 확인한다. 원본 픽셀은 평가 쪽에서만 읽는다. 이미 원본에 맞춰 만든 [카탈로그의 색과 보정값](../../../libraries/materials/catalog/art.ts#L447)까지 포함한 상태로 시작했다면 기존 재질 개선으로 분류한다. 새 시드만으로 새 원본에 대한 일반화를 주장할 수 없다.
 
 **실험 비용은 후보와 관측으로 나눠 기록한다.** 현재 탐색기는 `slotsPerOrder`를 두 순서에 각각 배정한다. 실패·중복도 슬롯을 쓰고 순서 사이에서는 같은 후보가 다시 평가될 수 있다. 후보 지문과 별도로 참조 판본·격자·영역·시드·조명·장치·평가식 버전을 관측에 묶는다. 같은 조건의 계산을 공유해도 각 탐색의 논리적 제출 순서와 비용을 보존한다. 재사용 규칙을 처음 찾은 비용도 별도 공개한다.
 

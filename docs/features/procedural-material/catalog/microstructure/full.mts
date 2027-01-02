@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogRevision } from '../../../../../libraries/materials/catalog/index'
 import { hash, read } from '../improvement/reference.mjs'
 import { observerProgram, compileObserver } from '../improvement/observer-program.mjs'
 import { fileURLToPath } from 'node:url'

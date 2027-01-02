@@ -1,7 +1,7 @@
 // A small fixed coupon for the original palette and roughness check.
 // There is no parameter fitting here.
 import { restoreMaterial, type MaterialTile } from '@everlight/rendering/material'
-import type { CatalogEntry } from '../../../../examples/rendering/materials/catalog/entries'
+import type { CatalogEntry } from '../../../../libraries/materials/catalog/entries'
 
 export const target = (e: CatalogEntry) => [...e.palette![1], e.roughness!]
 export const distance = (a: number[], b: number[]) =>

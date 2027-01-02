@@ -59,8 +59,8 @@
 
 | 역할 | 구현 | 제한과 검증 |
 | --- | --- | --- |
-| 크기·입자·균열·방향 | [무늬 합성](../../../../examples/rendering/materials/catalog/art-patterns.ts)과 [실제 길이](../../../../examples/rendering/materials/catalog/art-dimensions.ts) | 기존 잡음, 좌표 휘기, 셀, 거리, 마스크, 띠, 나뭇결과 섬유 호출을 재조립했다. 입자 반경, 군집, 모서리, 가지, 방향을 공유 인자로 조절한다 |
-| 풍화·마모·도막 | [조립 함수](../../../../examples/rendering/materials/catalog/art.ts)에서 주·보조 무늬, 넓은 명암과 미세 구조, 노출과 도막을 합성 | 침식·퇴적의 모양을 마스크로 구성한다. 시간에 따른 물질 수송은 계산하지 않는다 |
+| 크기·입자·균열·방향 | [무늬 합성](../../../../libraries/materials/catalog/art-patterns.ts)과 [실제 길이](../../../../libraries/materials/catalog/art-dimensions.ts) | 기존 잡음, 좌표 휘기, 셀, 거리, 마스크, 띠, 나뭇결과 섬유 호출을 재조립했다. 입자 반경, 군집, 모서리, 가지, 방향을 공유 인자로 조절한다 |
+| 풍화·마모·도막 | [조립 함수](../../../../libraries/materials/catalog/art.ts)에서 주·보조 무늬, 넓은 명암과 미세 구조, 노출과 도막을 합성 | 침식·퇴적의 모양을 마스크로 구성한다. 시간에 따른 물질 수송은 계산하지 않는다 |
 | 높이·법선 | [표면 연산](../../../../packages/rendering/src/features/material/surface.ts)과 [공개 선언](../../../../packages/rendering/src/features/material/primitives.ts)의 `displace@1` | 기존 높이와 새 필드를 중립면 0.5 기준으로 합치고 미터 단위 진폭, 미분과 소실된 기울기 분산을 함께 전달한다. 결과를 다시 도막·마모 입력으로 사용할 수 있다 |
 | 색·거칠기 | `calibrate@1`이 기존 교정 연산과 [작은 곡선](improvement/fit.mts)을 사용한다. [거칠기 반응](improvement/response.mjs)은 높이와 거칠기의 상관을 관찰한다 | 원본의 픽셀 위치와 윤곽은 사용하지 않는다. 상수 교정 곡선이 광택 조절을 무력화한 `stained_pine`은 [선언된 광택을 유지](improvement/retained.jsonl)했다 |
 | 거리·필터링 | [표본 계획](../../../../packages/rendering/src/features/material/adaptive.ts), 미세 대역과 화면상 표본 폭, [이동 비교](improvement/motion.json) | 단일 시점에서 맞춘 기울기는 더 작은 표본 폭에서도 맞는다는 보장이 없다 |
@@ -214,8 +214,8 @@
 
 ## P3. 광학과 가림
 
-- [재료별 조합](../../../../examples/rendering/materials/catalog/extra-samples.ts)은 동일한 경계·표면·수송 함수를 매개변수와 층 순서로 구성한다. 두께가 다른 판유리, 속이 빈 병과 액체 경계, 다면체 내부 반사, 수막과 오일 박막, 피부 등 25개 87상태를 포함한다. [왁스 예](../../../../examples/rendering/materials/subsurface.ts)는 기존 산란 예제에 있다. 904번째 재질로 세지 않는다.
-- [파장별 광학 상수](improvement/optical-sources.json)는 [refractiveindex.info 데이터베이스](https://github.com/polyanskiy/refractiveindex.info-database)의 8개 자료다. [표본 추출](improvement/spectra.mjs)과 [선언](../../../../examples/rendering/materials/catalog/spectra.ts)을 분리했다. 금·은·구리·티타늄과 황동은 도체 경계를, 물·다이아몬드·광학 유리에는 투명 매질을 사용했다. N-BK7은 판유리 시편이다. 병, 착색 유리, 액체와 연조직의 인자에는 가정한 값이 남아 있다.
+- [재료별 조합](../../../../libraries/materials/catalog/extra-samples.ts)은 동일한 경계·표면·수송 함수를 매개변수와 층 순서로 구성한다. 두께가 다른 판유리, 속이 빈 병과 액체 경계, 다면체 내부 반사, 수막과 오일 박막, 피부 등 25개 87상태를 포함한다. [왁스 예](../../../../libraries/materials/subsurface.ts)는 기존 산란 예제에 있다. 904번째 재질로 세지 않는다.
+- [파장별 광학 상수](improvement/optical-sources.json)는 [refractiveindex.info 데이터베이스](https://github.com/polyanskiy/refractiveindex.info-database)의 8개 자료다. [표본 추출](improvement/spectra.mjs)과 [선언](../../../../libraries/materials/catalog/spectra.ts)을 분리했다. 금·은·구리·티타늄과 황동은 도체 경계를, 물·다이아몬드·광학 유리에는 투명 매질을 사용했다. N-BK7은 판유리 시편이다. 병, 착색 유리, 액체와 연조직의 인자에는 가정한 값이 남아 있다.
 - [굴절률 보간](../../../../packages/rendering/src/features/material/optical-spectrum.ts)과 [경계 이동 및 산란](../../../../packages/rendering/src/features/material/optical-transfer.ts)은 미터 단위 두께, 스넬 굴절, 프레넬 반사, 부피 흡수, 전반사, 박막 간섭, 산란에 남긴 광량을 처리한다. 얇은 물체에서는 같은 연결 영역의 반대 면에 넘길 비율을 줄 수 있다. 가려진 표본과 다른 연결 영역으로는 광량을 넘기지 않는다. 공간 확산은 근사 모델이다.
 - [삼각형 메시](../../../../packages/rendering/src/features/material/optical-mesh.ts)는 가림용 열린 면과 경계용 닫힌 체적을 구분한다. 닫힌 체적의 변 방향과 꼭짓점 주변 연결을 검사한다. UV의 피복을 그림자 광선에도 적용한다. 128개 삼각형에 쏜 광선 4,096개에서 별도 참조 렌더러의 BVH와 충돌 여부 및 면 번호가 모두 같았다. 거리 오차는 최대 약 3.34×10⁻¹⁶ m였다. 모든 자기 교차와 중첩의 정합성을 증명한 시험은 아니다.
 

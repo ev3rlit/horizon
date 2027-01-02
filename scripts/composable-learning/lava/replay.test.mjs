@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { output, play } from './play.mjs'
+import { output, play, materialPath } from './play.mjs'
 import { recipe } from './recipe.mjs'
 const read = (file) => JSON.parse(readFileSync(output + '/' + file + '.json'))
 test('Packed lava replays without a scan and the finish preserves the relief', () => {
-  const doc = read('material')
+  const doc = JSON.parse(readFileSync(materialPath))
   assert.deepEqual(recipe('finish'), doc)
   const baked = play(doc, 128)
   const plates = play(recipe('plates'), 128)

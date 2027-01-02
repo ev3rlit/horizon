@@ -1,7 +1,7 @@
 /** Half a metre of each material from close by. */
 import { defineMaterial } from '@everlight/rendering/material'
 import { lookAt, planeMesh, sceneHost, type RenderScene, type Vec3 } from '@everlight/rendering/host'
-import { made, names } from './all'
+import { made, names } from '../../../libraries/materials/all'
 import { studio } from './studio'
 
 const eye: Vec3 = [0, 1.15, 0.75]

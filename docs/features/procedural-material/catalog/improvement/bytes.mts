@@ -4,7 +4,7 @@ import { canonical } from '../../../../../packages/rendering/src/ir/data'
 import {
   catalogRevision,
   catalogEntries,
-} from '../../../../../examples/rendering/materials/catalog/entries'
+} from '../../../../../libraries/materials/catalog/entries'
 import { join } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'

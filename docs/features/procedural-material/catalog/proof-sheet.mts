@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import {
   catalogEntries,
   catalogRevision,
-} from '../../../../examples/rendering/materials/catalog/entries'
+} from '../../../../libraries/materials/catalog/entries'
 const dir = process.argv[2]
 assert.ok(dir, 'Pass the output directory used by profiles.mts')
 const interactive = existsSync(join(dir, 'sphere.html'))

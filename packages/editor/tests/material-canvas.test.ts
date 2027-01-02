@@ -11,8 +11,8 @@ import { config, deskFor, observation, presets, type MaterialDesk } from '../src
 import { createMaterialGraph } from '@everlight/rendering/material'
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json'
 import worldSource from '../../../examples/studio/worlds/01-boreal.json'
-import moss from '../../../examples/rendering/materials/moss-wall.source.json'
-import { familySource } from '../../../examples/rendering/materials/recipes'
+import moss from '../../../libraries/materials/moss-wall.source.json'
+import { familySource } from '../../../libraries/materials/recipes'
 import { finishes } from '../../../examples/rendering/materials/courtyard/surfaces'
 
 const world = defineWorld(worldSource)

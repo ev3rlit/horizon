@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { installedMaterials } from '../../../../../examples/rendering/materials/catalog/installed'
+import { installedMaterials } from '../../../../../libraries/materials/catalog/installed'
 const [root, revision] = process.argv.slice(2)
 assert.ok(root && revision)
 const entries: string[] = []

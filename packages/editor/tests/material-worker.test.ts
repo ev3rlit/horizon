@@ -5,7 +5,7 @@ import {
   type MaterialTool,
   type MaterialToolRequest,
 } from '@everlight/rendering/material'
-import { functions, functionPalette } from '../../../examples/rendering/materials/recipes'
+import { functions, functionPalette } from '../../../libraries/materials/recipes'
 import { createMaterialPreviewTool, materialTool } from '../../../examples/rendering/materials/tool'
 
 const config = { functions, palette: functionPalette, finish: 'wall' }

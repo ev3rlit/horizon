@@ -3,9 +3,9 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { bakeMaterial, materialPrimitives, materialSource } from '@everlight/rendering/material'
-import { catalogEntry } from '../../../../examples/rendering/materials/catalog/entries'
-import { phDefinitions } from '../../../../examples/rendering/materials/catalog/art'
-import { dimensionsOf } from '../../../../examples/rendering/materials/catalog/art-dimensions'
+import { catalogEntry } from '../../../../libraries/materials/catalog/entries'
+import { phDefinitions } from '../../../../libraries/materials/catalog/art'
+import { dimensionsOf } from '../../../../libraries/materials/catalog/art-dimensions'
 const size = 24
 const coarse = readFileSync(new URL('development-observations.jsonl', import.meta.url), 'utf8')
   .trim()

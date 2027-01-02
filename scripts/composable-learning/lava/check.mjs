@@ -6,7 +6,7 @@ import { feedback } from '../residual.mjs'
 import { observeConditions } from '../conditions.mjs'
 import { scan } from './reference.mjs'
 import { recipe } from './recipe.mjs'
-import { play, scratch, output } from './play.mjs'
+import { play, scratch, materialPath } from './play.mjs'
 const observation = {
   regions: ['steep', 'flat'].map((id, i) => ({
     id,
@@ -43,7 +43,7 @@ const report = { size, seed, inputs, observation, target: compact(target), runs:
 for (const stage of ['study', 'plates', 'finish']) {
   const doc = recipe(stage, seed)
   if (seed === 29 && stage === 'finish')
-    assert.deepEqual(doc, JSON.parse(readFileSync(output + '/material.json')))
+    assert.deepEqual(doc, JSON.parse(readFileSync(materialPath)))
   const { surface, sha256, steps } = play(doc, size)
   const heightHash = createHash('sha256').update(surface.samples.heightM).digest('hex')
   if (stage === 'finish') assert.equal(heightHash, report.runs.plates.heightHash)

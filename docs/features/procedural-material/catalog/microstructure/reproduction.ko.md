@@ -13,7 +13,7 @@ set -eu
 d=docs/features/procedural-material/catalog
 q=$d/improvement
 u=$d/microstructure
-c=examples/rendering/materials/catalog
+c=libraries/materials/catalog
 s=examples/rendering/materials/sphere
 a=artifacts/catalog/04
 b=artifacts/catalog/04b

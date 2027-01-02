@@ -6,7 +6,7 @@ import { createRenderer, sceneData, sceneHost } from '@everlight/rendering/host'
 import { materialBake, createMaterialGraph } from '@everlight/rendering/material'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
-import { catalogHost, catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogHost, catalogRevision } from '../../../../../libraries/materials/catalog/index'
 
 const devices = new Map()
 globalThis.bakeGrid = async ({

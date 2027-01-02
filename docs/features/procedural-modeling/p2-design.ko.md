@@ -33,7 +33,7 @@
 
 - **지표**는 [Field와 surfacePort](../../../packages/engine/src/field/operations.ts), **마모**는 [SpatialField](../../../packages/rendering/src/features/field/node.ts)를 쓴다. 기울어진 지표에서 같은 XZ를 따라 위로 이동해도 지표 높이는 변하지 않는다. 월드 위치에서 `fields.remap(fields.altitude(), [0,4])`를 평가하면 `clamp(Y / 4 m, 0, 1)`이다. CPU는 `evaluateField`, 두 API는 같은 식을 `declareField('surface.wear', …, {space:'world', slot:true, range:[0,1], unit:'normalized'})`로 연결한다. `surface.*`의 기본 XZ를 쓰지 않는다.
 - **흠집**은 원래 면과 코너 UV에서 읽는 국소 마스크다. 월드 위치를 저장하면 이동 후 다른 표면을 가리킨다. `point.uv()`와 [field.slot](../../../packages/rendering/src/features/material/field.ts#L229)을 분리한다. 높이는 카메라 상대 위치에 원점을 한 번만 복원한 월드 Y다. 지표용 상대 고도 보정은 이 슬롯에 적용하지 않는다.
-- **공유 스타일**은 [paint](../../../examples/rendering/materials/paint.ts), [metal](../../../examples/rendering/materials/metal.ts), [먼지](../../../examples/rendering/materials/weather.scene.ts#L50)의 조합을 예제 정의로 만든다. `paint.wear`의 인수는 숫자다. 도장·금속을 별도 층으로 만들고 노출 가중치 `max(마모, 흠집)`를 `surface.layers`의 금속 마스크로 쓴다. 먼지는 그 위에 얹는다. 조명 전 원시 마모와 섞인 금속도·거칠기·최종 색을 분리해 기록한다.
+- **공유 스타일**은 [paint](../../../libraries/materials/paint.ts), [metal](../../../libraries/materials/metal.ts), [먼지](../../../examples/rendering/materials/weather.scene.ts#L50)의 조합을 예제 정의로 만든다. `paint.wear`의 인수는 숫자다. 도장·금속을 별도 층으로 만들고 노출 가중치 `max(마모, 흠집)`를 `surface.layers`의 금속 마스크로 쓴다. 먼지는 그 위에 얹는다. 조명 전 원시 마모와 섞인 금속도·거칠기·최종 색을 분리해 기록한다.
 - **B01 기준.** [P1 덮개 한 점](p2-field.probe.mts#L34)을 고정한 세 자세에서 월드 Y는 2.5 → 3 → 3.1 m, 마모는 0.625 → 0.75 → 0.775다. 이 반례의 로컬 2 cm 표식은 1 → 1 → 1, 월드에 잘못 고정하면 1 → 0 → 0이다. [B03의 256개 필수 표본](p2-sampling.ko.md)은 별도 실기 입력이다.
 
 ## P2-C 경계 양쪽의 속성과 투영

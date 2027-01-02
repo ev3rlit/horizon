@@ -15,6 +15,7 @@ import { captures } from '../../../docs/features/procedural-material/catalog/imp
 
 export const host = { functions: materialPrimitives, environment: { 'room@1': '1', 'finish@1': '1' } }
 export const output = 'docs/features/composable-learning/texture-analysis/lava-rock'
+export const materialPath = 'libraries/materials/icelandic-lava/material.json'
 export const scratch = 'artifacts/ice-lava'
 export function play({ bundle, render }, size = render.width) {
   const { valid, plan } = restoreMaterialGraph(bundle, host, bundle.digest).read()
@@ -49,7 +50,7 @@ export function image(path, size, rgb, encode = true) {
   writeFileSync(path, PNG.sync.write(png))
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const doc = JSON.parse(readFileSync(output + '/material.json'))
+  const doc = JSON.parse(readFileSync(materialPath))
   const n = Number(process.argv[2] ?? doc.render.width)
   const gpu = process.argv[3] === '--gpu'
   const dirRoot = gpu ? scratch + '/gpu' : scratch

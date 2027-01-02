@@ -1,12 +1,12 @@
 # 재질 선언을 저장하고 다시 합성하면 무엇이 남는가
 
-[01 분석 요약](analysis.ko.md) · [실행한 코드](verification/analysis.probe.mts) · [콘크리트 원본](../../../examples/rendering/materials/concrete.ts) · [MapSynth 대조군](mapsynth.ko.md#everlight)
+[01 분석 요약](analysis.ko.md) · [실행한 코드](verification/analysis.probe.mts) · [콘크리트 원본](../../../libraries/materials/concrete.ts) · [MapSynth 대조군](mapsynth.ko.md#everlight)
 
 **이미 있는 재질 함수를 다시 합성하려면 `defineMaterial`을 호출하기 전의 `Surface`가 필요하다.** 저장할 때는 함수 호출과 입력을 남기는 방법이 가장 작았다. 선언을 깊게 펼친 JSON은 같은 중간 결과를 여러 번 담고, 다시 읽은 뒤에는 생성되는 셰이더까지 달라질 수 있다. 아래 수치는 이 차이가 나타난 한 사례다.
 
 ## 1. 한 시편에 대조군을 차례로 더했다
 
-[기존 예제](../../../examples/rendering/materials/all.ts)는 바위·이끼·모래·자갈·금속·콘크리트 함수를 같은 `Surface`로 다룬다. [날씨 예제](../../../examples/rendering/materials/weather.scene.ts#L24-L61)에서는 바위에 이끼를 얹은 뒤 수분과 눈을 적용한다. 이 두 경로에서 가져온 공개 함수로 다음 대조군을 만들었다. [실제 선언](verification/analysis.probe.mts#L37-L58)과 같은 순서다.
+[기존 예제](../../../libraries/materials/all.ts)는 바위·이끼·모래·자갈·금속·콘크리트 함수를 같은 `Surface`로 다룬다. [날씨 예제](../../../examples/rendering/materials/weather.scene.ts#L24-L61)에서는 바위에 이끼를 얹은 뒤 수분과 눈을 적용한다. 이 두 경로에서 가져온 공개 함수로 다음 대조군을 만들었다. [실제 선언](verification/analysis.probe.mts#L37-L58)과 같은 순서다.
 
 ```ts
 const a = concrete({ seed: 7 })
@@ -22,7 +22,7 @@ const wet = surface.wet(l, field.input('weather.rain'))
 const material = defineMaterial('concrete', wet)
 ```
 
-- **A · 기존 표면**. [기공과 균열](../../../examples/rendering/materials/concrete.ts#L38-L70)은 바탕색·상대 높이·차폐에 공유된다. 거칠기는 주로 큰 얼룩을 따른다. 0.5 m는 얼룩의 첫 옥타브 크기, 3 mm는 입자의 첫 옥타브 크기, 30 mm는 기공 배치 셀 간격이다. `cells.distance`는 셀 단위이고 반경 계수 상한 0.13은 이 간격에서 명목상 3.9 mm다. 실제 단면의 구멍 크기와 밀도에는 면 위치와 완화 함수도 관여한다.
+- **A · 기존 표면**. [기공과 균열](../../../libraries/materials/concrete.ts#L38-L70)은 바탕색·상대 높이·차폐에 공유된다. 거칠기는 주로 큰 얼룩을 따른다. 0.5 m는 얼룩의 첫 옥타브 크기, 3 mm는 입자의 첫 옥타브 크기, 30 mm는 기공 배치 셀 간격이다. `cells.distance`는 셀 단위이고 반경 계수 상한 0.13은 이 간격에서 명목상 3.9 mm다. 실제 단면의 구멍 크기와 밀도에는 면 위치와 완화 함수도 관여한다.
 - **B · 색과 거칠기만 변경**. A의 생성문 전체가 같은 순서로 남고 `matter_paint`와 `matter_polish`를 더한다. 색 배율과 곡선은 구조 보존을 확인하기 위해 고른 시험값이다. MapSynth의 분위수 보정을 재현한 값은 아니다. [`field.curve`](../../../packages/rendering/src/features/material/field.ts#L280-L335)는 증가하는 x가 필요하다. 같은 값 0.88을 서로 다른 두 출력에 대응시키면 거절했다. 공간적으로 일정한 거칠기의 분포를 바꾸려면 위치에 따라 달라지는 원인이 필요하다.
 - **L · 구조가 다른 상층 추가**. 아래층의 낮은 부분을 골라 시드 27인 콘크리트를 덮는다. `surface.below()`는 [층을 쌓을 때](../../../packages/rendering/src/features/material/surface.ts#L373-L389) 직전 결과로 치환된다. 단독으로 내보내면 거절된다. `share`는 입력 마스크다. [실제 피복률](../../../packages/rendering/src/features/material/shaders/matter.ts#L92-L140)은 두 높이·깊이·경사와 픽셀 폭에도 의존한다. 이 시험은 재합성 가능성을 확인했다. 실제 미장 벽의 박리를 모델링한 후보 C는 아직 없다.
 - **W · 동적 입력 추가**. `wet`은 L과 그 거칠기에서 추정한 다공성을 함께 읽는다. [물의 효과](../../../packages/rendering/src/features/material/shaders/matter.ts#L142-L166)는 바탕색·거칠기·경사·차폐·젖음에 걸친다. 고인 물은 위를 향한 면에 의존한다. 수평 시편의 결과를 수직 벽으로 그대로 옮길 수 없고, 시간에 따른 수분 축적은 외부 상태가 필요하다.
@@ -77,4 +77,4 @@ const material = defineMaterial('concrete', wet)
 
 - **구조와 값**. `gain`을 0.9에서 0.7로 바꾸면 리터럴과 모듈 ID가 바뀐다. 강우량은 [컨텍스트 확정값을 읽는 시험용 호스트](verification/analysis.probe.mts#L310-L366)가 `field.input`에 전달한다. 두 기록 장치에서 0 → 0.5 → 1이 실제 래스터 명령의 유니폼에 기록됐다. 뷰를 연 뒤 세 프레임 모두 같은 계획 객체를 유지하고 파이프라인을 추가로 만들지 않았다. 1.2는 거절되어 직전 값이 유지됐다.
 - **읽기와 분기**. 상층의 마스크를 0으로 해도 `wall.absent` 공급자가 없으면 두 프로필 모두 뷰를 열 때 `render.missingInput`이다. [의존성 수집과 화면 미분](../../../packages/rendering/src/features/material/node.ts#L118-L185)은 분기와 별개다. 완전히 제거한 변형, 런타임 마스크가 0인 변형, 이미지 연산을 굽는 변형의 비용을 구분한다.
-- **시드 범위**. 단일 `fbm`은 정수 1,000,000을 받는다. [기존 콘크리트](../../../examples/rendering/materials/concrete.ts#L3-L50)는 균열에 `seed+10`을 주고 곁가지에 다시 4를 더한다. 999,986은 성공하고 999,987은 실패했다. 이 상한은 이 예제의 현재 식에서만 나온다. 재질 함수별로 파생 시드의 유효 범위와 판본을 확인해야 한다. 새 층을 중간에 추가해도 다른 층의 배치가 바뀌지 않는지도 별도 검사가 필요하다.
+- **시드 범위**. 단일 `fbm`은 정수 1,000,000을 받는다. [기존 콘크리트](../../../libraries/materials/concrete.ts#L3-L50)는 균열에 `seed+10`을 주고 곁가지에 다시 4를 더한다. 999,986은 성공하고 999,987은 실패했다. 이 상한은 이 예제의 현재 식에서만 나온다. 재질 함수별로 파생 시드의 유효 범위와 판본을 확인해야 한다. 새 층을 중간에 추가해도 다른 층의 배치가 바뀌지 않는지도 별도 검사가 필요하다.

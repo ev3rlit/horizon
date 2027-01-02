@@ -8,7 +8,7 @@ import {
   familySource,
   materialFamilies,
   peelWall,
-} from '../../../examples/rendering/materials/recipes'
+} from '../../../libraries/materials/recipes'
 import { materialLibrary, materialTool } from '../../../examples/rendering/materials/tool'
 import { studio } from '../../../examples/rendering/materials/studio'
 import { defineCall, library } from '../src/engine'

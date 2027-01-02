@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { PNG } from 'pngjs'
 import { createMaterialGraph } from '@everlight/rendering/material'
-import { functions, functionPalette } from '../recipes'
+import { functions, functionPalette } from '../../../../libraries/materials/recipes'
 import { packTile, resolution, surfaces, type SurfaceId } from './surfaces'
 
 function material(id: SurfaceId) {

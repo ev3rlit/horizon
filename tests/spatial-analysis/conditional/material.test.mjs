@@ -1,3 +1,4 @@
+import { asset } from '../reconstruction/assets.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -45,7 +46,7 @@ test('the final plank keeps the face grain without the periodic vertical grooves
       },
     },
   ]
-  const doc = read('brown_planks_03')
+  const doc = asset('edits', 'brown_planks_03')
   assert.equal(assembleLayers(shape, coat, layers, 101).digest, doc.bundle.digest)
   const { surface } = bake(doc)
   const structure = await observeStructure(surface)
@@ -206,10 +207,10 @@ test('slope scaling preserves height, squared unresolved variance and the origin
 })
 
 test('all manual edits replay from closed IR with identical height and four-plane hashes', () => {
-  const previous = read('../evidence-reconstruction/ir/brick_4')
+  const previous = asset('base', 'brick_4')
   const frozen = bake(previous).surface.samples
   for (const stage of [1, 2, 3]) {
-    const doc = read('brick-' + stage + '-ir')
+    const doc = asset('edits', 'brick-' + stage + '-ir')
     const report = read('brick-' + stage + '-report')
     const { bytes, surface } = bake(doc)
     assert.equal(hash(bytes), report.hash)

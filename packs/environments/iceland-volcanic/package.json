@@ -1,0 +1,8 @@
+{
+  "name": "@everlight/pack-iceland-volcanic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts" },
+  "dependencies": { "@everlight/materials": "0.1.0" }
+}

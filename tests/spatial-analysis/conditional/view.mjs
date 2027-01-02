@@ -1,5 +1,6 @@
 // Only generated material bundles are used. Every column uses the same coupon and exposure.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { asset } from '../reconstruction/assets.mjs'
+import { writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import { captures } from '../../../docs/features/procedural-material/catalog/improvement/light.mjs'
 import {
@@ -9,15 +10,10 @@ import {
   materialSpatialTile,
 } from '@everlight/rendering/material'
 
-const d = 'docs/features/spatial-analysis/evidence-conditional'
-const read = (path) => JSON.parse(readFileSync(d + '/' + path + '.json', 'utf8'))
 const planks = process.argv[2] === '--planks'
 const docs = planks
-  ? [read('../evidence-reconstruction/ir/brown_planks_03'), read('brown_planks_03')]
-  : [
-      read('../evidence-reconstruction/ir/brick_4'),
-      ...process.argv.slice(2).map((k) => read('brick-' + k + '-ir')),
-    ]
+  ? [asset('base', 'brown_planks_03'), asset('edits', 'brown_planks_03')]
+  : [asset('base', 'brick_4'), ...process.argv.slice(2).map((k) => asset('edits', 'brick-' + k + '-ir'))]
 const size = 256,
   stride = size + 6
 const chart = new PNG({ width: stride * docs.length - 6, height: stride * 3 - 6 })

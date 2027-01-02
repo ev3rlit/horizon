@@ -13,7 +13,7 @@ import {
   catalogHost,
   catalogEntries,
   openCatalogEntry,
-} from '../../../../examples/rendering/materials/catalog/index'
+} from '../../../../libraries/materials/catalog/index'
 const cache=process.env.PROFILE_CACHE
 const changed=cache?new Set(lines('./response.jsonl').filter(r=>r.adopted).map(r=>r.id)):new Set()
 const retained = cache ? new Set(lines('./retained.jsonl').map(r=>r.id)) : new Set()

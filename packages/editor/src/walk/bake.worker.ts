@@ -5,7 +5,7 @@ import {
   type MaterialGraphFile,
   materialInputDefaults,
 } from '@everlight/rendering/material'
-import { functions, functionPalette } from '../../../../examples/rendering/materials/recipes'
+import { functions, functionPalette } from '@everlight/materials/recipes'
 import {
   packTile,
   coatSize,

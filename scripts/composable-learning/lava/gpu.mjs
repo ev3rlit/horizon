@@ -21,12 +21,7 @@ export async function runGpu(doc, seeds, pair) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const doc = JSON.parse(
-    readFileSync(
-      new URL(
-        '../../../docs/features/composable-learning/texture-analysis/lava-rock/material.json',
-        import.meta.url,
-      ),
-    ),
+    readFileSync(new URL('../../../libraries/materials/icelandic-lava/material.json', import.meta.url)),
   )
   const seeds = process.argv.slice(2).map(Number)
   console.log(JSON.stringify(await runGpu(doc, seeds.length ? seeds : [29], true), null, 2))

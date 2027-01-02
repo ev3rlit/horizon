@@ -6,7 +6,7 @@
 
 ## 기존 선언으로 만드는 시편
 
-[좌표](../../../../packages/rendering/src/features/material/point.ts) → [필드](../../../../packages/rendering/src/features/material/field.ts) → [표면과 경사](../../../../packages/rendering/src/features/material/surface.ts) 순으로 합성한다. 기존 [도료 예제](../../../../examples/rendering/materials/paint.ts)의 마스크와 층 연산을 재사용한다. `noise`, `fbm`, `cells`를 새로 구현할 이유는 없다.
+[좌표](../../../../packages/rendering/src/features/material/point.ts) → [필드](../../../../packages/rendering/src/features/material/field.ts) → [표면과 경사](../../../../packages/rendering/src/features/material/surface.ts) 순으로 합성한다. 기존 [도료 예제](../../../../libraries/materials/paint.ts)의 마스크와 층 연산을 재사용한다. `noise`, `fbm`, `cells`를 새로 구현할 이유는 없다.
 
 | 현상 | 기존 요소로 시도할 방법 | 판독과 한계 |
 | --- | --- | --- |

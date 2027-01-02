@@ -14,9 +14,9 @@ import {
   planMaterial,
 } from '@everlight/rendering/material'
 import { studio } from './examples/rendering/materials/studio'
-import { paint } from './examples/rendering/materials/paint'
-import { concrete } from './examples/rendering/materials/concrete'
-import { catalogEntries, catalogHost, openCatalogEntry } from './examples/rendering/materials/catalog'
+import { paint } from './libraries/materials/paint'
+import { concrete } from './libraries/materials/concrete'
+import { catalogEntries, catalogHost, openCatalogEntry } from './libraries/materials/catalog'
 
 const size = [1920, 1080]
 const clock = () => performance.now()
@@ -349,7 +349,7 @@ import {
   diffuseMaterialLight,
   bakeMaterial,
 } from '@everlight/rendering/material'
-import { catalogVariants } from './examples/rendering/materials/catalog'
+import { catalogVariants } from './libraries/materials/catalog'
 
 // A camera-dependent optical chart. Trace a finite 3-state, 5-view light field
 // once, including the spatial redistribution in skin, then resolve it at screen

@@ -1,6 +1,6 @@
 # Icelandic Lava Rock · 시드 편집과 GPU 관측
 
-2027-01-02 · [재질과 관측 결과](result.ko.md) · [생성 IR](material.json) · [프레임별 측정값과 평면 해시](performance.json) · [검산 코드](../../../../../scripts/composable-learning/lava/performance.mjs)
+2027-01-02 · [재질과 관측 결과](result.ko.md) · [생성 IR](../../../../../libraries/materials/icelandic-lava/material.json) · [프레임별 측정값과 평면 해시](performance.json) · [검산 코드](../../../../../scripts/composable-learning/lava/performance.mjs)
 
 512²에서 시드를 바꿀 때 네 물리 평면을 GPU에 남기면 **4.55 ms**, 높이와 거칠기 관계만 집계해 브라우저에서 읽으면 **5.66 ms**가 걸렸다. 같은 뷰를 유지하고 준비가 끝난 뒤 측정한 중앙값이다. 두 경로는 필요한 결과에 따라 하나를 고른다.
 

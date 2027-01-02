@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bakeMaterial, createMaterialGraph, type MaterialTile } from '@everlight/rendering/material'
-import { catalogHost, openCatalogEntry } from '../catalog'
+import { catalogHost, openCatalogEntry } from '../../../../libraries/materials/catalog'
 import { bakeSphereMaps, mapsFromTile, mergeSphereRows, sphereSession } from './bake'
 import { specimen } from './specimen'
 

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { withGpuPage } from '../../../../../packages/rendering/tools/gpu-page'
-import { catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogRevision } from '../../../../../libraries/materials/catalog/index'
 import { read, lines, hash } from './reference.mjs'
 const [root, profiles = 'webgpu,webgl2', ...ids] = process.argv.slice(2)
 const resolveDir = fileURLToPath(new URL('./', import.meta.url))

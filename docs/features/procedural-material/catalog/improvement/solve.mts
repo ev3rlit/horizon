@@ -12,8 +12,8 @@ import {
 import {
   catalogEntries,
   openCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
-import { heightBand } from '../../../../../examples/rendering/materials/catalog/art'
+} from '../../../../../libraries/materials/catalog/index'
+import { heightBand } from '../../../../../libraries/materials/catalog/art'
 import { read, readCandidate, lines } from './reference.mjs'
 import { distribution, fixed } from './structure.mjs'
 const [root, part, count, ...selected] = process.argv.slice(2)

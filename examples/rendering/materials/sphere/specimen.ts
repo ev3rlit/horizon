@@ -1,5 +1,5 @@
 import { createMaterialGraph, materialSource } from '@everlight/rendering/material'
-import { openCatalogEntry, catalogHost } from '../catalog/index'
+import { openCatalogEntry, catalogHost } from '../../../../libraries/materials/catalog/index'
 
 export type Values = Record<string, number>
 /** Open a catalog selection as an editable graph and frame a physical crop for the sphere preview. */

@@ -74,6 +74,8 @@ const footsteps = game(
 
 [시간과 게임 데이터 가이드](docs/guides/language/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm --prefix examples/studio run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.
 
+[절차적 재질 라이브러리](libraries/materials/README.md) · [목적별 에셋 팩](packs/README.md) · [폴더 구조](rules/folder-structure/README.md)
+
 ## 풍경과 촬영
 
 **빛으로 시간과 날씨를 느낄 수 있는 풍경을 만듭니다.** Everlight는 광활한 월드를 직접 걷고, 마음에 드는 자리에 카메라를 세워 포토리얼한 장면으로 담는 데스크톱 그래픽스 엔진입니다.

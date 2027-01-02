@@ -31,6 +31,9 @@ test('Every relative link in the documentation leads to a file', () => {
   const files = [
     'README.md',
     'AGENTS.md',
+    ...documents('rules'),
+    ...documents('libraries'),
+    ...documents('packs'),
     'examples/README.md',
     'examples/studio/README.md',
     ...documents('examples/studio/docs'),

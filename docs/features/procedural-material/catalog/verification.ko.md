@@ -45,7 +45,7 @@ cmp "$p/channels.json" "$tmp/channels.json"
 
 ## 2. 실행 경로와 실제 관찰
 
-먼저 공식 CLI에서 가이드·공개 함수·예제 순으로 찾았다. `머티리얼` 가이드 결과는 0개였다. 공개 API에서 `createMaterialGraph`, `compileMaterialCoats`, `bakeMaterial`을 확인했고 `bakeMaterial`에서 `rendering/materials/finish` 예제로 이어졌다. 예제의 함수 목록과 실제 선언은 [예제 등록부](../../../../examples/rendering/materials/recipes.ts), [도구](../../../../examples/rendering/materials/tool.ts)와 대조했다.
+먼저 공식 CLI에서 가이드·공개 함수·예제 순으로 찾았다. `머티리얼` 가이드 결과는 0개였다. 공개 API에서 `createMaterialGraph`, `compileMaterialCoats`, `bakeMaterial`을 확인했고 `bakeMaterial`에서 `rendering/materials/finish` 예제로 이어졌다. 예제의 함수 목록과 실제 선언은 [예제 등록부](../../../../libraries/materials/recipes.ts), [도구](../../../../examples/rendering/materials/tool.ts)와 대조했다.
 
 ```sh
 node --import tsx packages/cli/src/main.ts find guide '머티리얼' --limit 3

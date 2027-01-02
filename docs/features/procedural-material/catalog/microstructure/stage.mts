@@ -10,7 +10,7 @@ import {
   catalogHost,
   openCatalogEntry,
   composeCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 import { lines, hash } from '../improvement/reference.mjs'
 import { ids, index, original, calls, affected } from './prior.mjs'
 

@@ -16,7 +16,7 @@ import {
   type Surface,
 } from '@everlight/rendering/material'
 import { defineFeature, library } from '../../../../packages/engine/src/composition/index.ts'
-import { concrete } from '../../../../examples/rendering/materials/concrete.ts'
+import { concrete } from '../../../../libraries/materials/concrete.ts'
 import { studio } from '../../../../examples/rendering/materials/studio.ts'
 
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8').trim()

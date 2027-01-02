@@ -93,7 +93,7 @@ EOF
     for p in packages/rendering examples/rendering "$scan" packages/cinematic-production/tsconfig.build.json;do
       node_modules/.bin/tsc -p "$p" --noEmit --pretty false
     done
-    node --import tsx --test packages/rendering/tests/procedural-domain-state.test.ts examples/rendering/materials/catalog/art.test.ts > "$root/base2.tap"
+    node --import tsx --test packages/rendering/tests/procedural-domain-state.test.ts libraries/materials/catalog/art.test.ts > "$root/base2.tap"
     node --import tsx --test --test-concurrency=1 packages/rendering/tests/offline-*.test.ts "$scan"/offline*.test.ts examples/rendering/demos/reference/offline.test.ts > "$root/offline.tap"
     (cd packages/rendering && node --import tsx --test --test-concurrency=2 tests/*.test.ts) > "$root/rendering-all.tap"
     node --input-type=module - "$root/offline.tap" <<'EOF' > "$e/transport.json"

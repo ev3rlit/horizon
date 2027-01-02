@@ -2,7 +2,7 @@ import { createYardMaterials } from '../../../../examples/rendering/materials/ca
 import type { Target, Application } from '../../../../examples/rendering/materials/courtyard/yard'
 import type { Pixels, Yard } from '../../../../examples/rendering/materials/courtyard/render'
 import { z } from 'zod'
-import { catalogHost } from '../../../../examples/rendering/materials/catalog'
+import { catalogHost } from '@everlight/materials'
 import {
   packMaterialGraph,
   restoreMaterialGraph,

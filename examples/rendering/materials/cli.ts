@@ -1,5 +1,5 @@
-import { listCatalog, openCatalogEntry, catalogVariants } from './catalog/index.js'
-import { functions } from './recipes.js'
+import { listCatalog, openCatalogEntry, catalogVariants } from '../../../libraries/materials/catalog/index.js'
+import { functions } from '../../../libraries/materials/recipes.js'
 import { randomUUID } from 'node:crypto'
 import { runCli } from '../../../packages/cli/src/cli.js'
 import { createRegistry } from '../../../packages/cli/src/index.js'

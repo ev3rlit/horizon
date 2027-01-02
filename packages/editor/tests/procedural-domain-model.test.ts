@@ -99,7 +99,7 @@ test('The 3D scene passes live environment and gameplay values to the scene host
 
 test('Modular facade keeps face ownership when switching shapes, and portable model files rebake graph assignments', async () => {
   const { createMaterialGraph } = await import('@everlight/rendering/material')
-  const { functions, functionPalette } = await import('../../../examples/rendering/materials/recipes')
+  const { functions, functionPalette } = await import('../../../libraries/materials/recipes')
   const { saveMaterialPreview, openMaterialPreview } = await import('../src/material-model')
   const model = materialModel({} as MaterialDesk)
   setModelShape(model, 'building')
@@ -146,7 +146,7 @@ test('Modular facade keeps face ownership when switching shapes, and portable mo
 
 test('An imported channel, two-dimensional strokes and a guided warp survive graph save and rebake', async () => {
   const { createMaterialGraph } = await import('@everlight/rendering/material')
-  const { functions, functionPalette } = await import('../../../examples/rendering/materials/recipes')
+  const { functions, functionPalette } = await import('../../../libraries/materials/recipes')
   const { materialTool } = await import('../../../examples/rendering/materials/tool')
   const graph = createMaterialGraph({ functions, palette: functionPalette })
   const count = 64 * 64

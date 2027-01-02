@@ -14,8 +14,8 @@ import {
   functionPalette,
   familySource,
   spall,
-} from '../../../examples/rendering/materials/recipes'
-import { rust } from '../../../examples/rendering/materials/metal'
+} from '../../../libraries/materials/recipes'
+import { rust } from '../../../libraries/materials/metal'
 import { materialTool } from '../../../examples/rendering/materials/tool'
 import { materialSuggestion } from '../src/MaterialReview'
 import wall from '../../../docs/features/procedural-material/verification/wall.source.json'

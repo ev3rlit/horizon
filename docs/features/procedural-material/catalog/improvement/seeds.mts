@@ -6,7 +6,7 @@ import { materialPrimitives, materialSource, bakeMaterial } from '@everlight/ren
 import {
   catalogEntries,
   openCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 import { read, readReference, hash } from './reference.mjs'
 import { rows } from '../audit.mjs'
 import { tileValues, observe } from './observations.mts'

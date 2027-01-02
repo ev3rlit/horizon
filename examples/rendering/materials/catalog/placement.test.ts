@@ -3,7 +3,7 @@ import { after, test } from 'node:test'
 import { buildYard } from '../courtyard/yard'
 import { coatTable, placedBases, yardRevision } from '../courtyard/coat-atlas'
 import { coatSize } from '../courtyard/surfaces'
-import { openCatalogEntry } from './index'
+import { openCatalogEntry } from '../../../../libraries/materials/catalog/index'
 import {
   createYardMaterials,
   compilePlacement,

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { runGrids, gridClient } from '../improvement/grid-transport.mts'
 import { compileObserver } from '../improvement/observer-program.mjs'
 import { read, hash } from '../improvement/reference.mjs'
-import { catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogRevision } from '../../../../../libraries/materials/catalog/index'
 import { original, spectra, scope } from './prior.mjs'
 const [base, dest, ...only] = process.argv.slice(2)
 const root = resolve(dest),

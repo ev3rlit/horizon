@@ -52,7 +52,7 @@
 | 경로 | 그대로 활용할 수 있는 것 | 실제 제약 또는 빈 곳 |
 | --- | --- | --- |
 | [선언과 등록](../../../../packages/rendering/src/features/material/source.ts) · [그래프 파일](../../../../packages/rendering/src/features/material/graph.ts) | `rendering.source` 안의 `finish@1`과 호출 본문, `materialRecipe`, `materialFunction`, `material.graph`의 정의와 원본을 유지한다. `materialSource`가 이름·판·출력 참조를 해석한다. | `build` 콜백은 호스트에 있어야 한다. 파일 하나만 보낸다고 신뢰 코드가 이동하지 않는다. 본문 단위 1,024호출 한도와 [사용자 정의 목록 한도](../../../../packages/rendering/src/features/material/graph-catalog.ts)가 있다. |
-| [어휘](../../../../packages/rendering/src/features/material/primitives.ts) · [효과](../../../../packages/rendering/src/features/material/collection.ts) · [예제 함수](../../../../examples/rendering/materials/recipes.ts) | 엔진 등록 93개, 프로젝트 등록 110개다. 44개 표면 효과가 한 구성 함수에서 마스크와 표면을 만든다. 동일한 형식으로 기재·모르타르·미장·타일의 기반도 구성한다. | 93은 원자적 연산 수가 아니다. 프로젝트 등록 110개 중 `definition`이 있는 것은 `rust@1` 한 개였다. 기존 콜백 안의 결합까지 자동으로 펼칠 수 있다는 의미는 아니다. |
+| [어휘](../../../../packages/rendering/src/features/material/primitives.ts) · [효과](../../../../packages/rendering/src/features/material/collection.ts) · [예제 함수](../../../../libraries/materials/recipes.ts) | 엔진 등록 93개, 프로젝트 등록 110개다. 44개 표면 효과가 한 구성 함수에서 마스크와 표면을 만든다. 동일한 형식으로 기재·모르타르·미장·타일의 기반도 구성한다. | 93은 원자적 연산 수가 아니다. 프로젝트 등록 110개 중 `definition`이 있는 것은 `rust@1` 한 개였다. 기존 콜백 안의 결합까지 자동으로 펼칠 수 있다는 의미는 아니다. |
 | [공간과 패턴](../../../../packages/rendering/src/features/material/operators.ts) · [거리](../../../../packages/rendering/src/features/material/patterns.ts) | `point`, `transform`, `repeat`, `tileSampler`, `shape`, `path`, `warp`, `cells`, `stripes`, `weavePattern`을 조립한다. 셀 ID와 경계 출력을 구분한다. | `tilePattern.edge`는 m, `tilePattern.tile`은 비율이다. 실제 연결 반례에서 전자를 안료 마스크에 바로 넣으면 `render.material.port`로 거절됐다. |
 | [표면과 층](../../../../packages/rendering/src/features/material/surface.ts) · [표본 복원](../../../../packages/rendering/src/features/material/bake.ts) | 바탕 표면을 `coat@1`의 입력으로 다시 넣는다. 피복·단차와 거칠기·높이·기울기·소실 분산을 보존한다. | 색과 법선만 내보내면 고유 거칠기와 사라진 미세결을 구분하기 어렵다. 무늬와 높이가 일치하지 않는 인쇄·마루는 원인 분기를 달리한다. |
 | [공간 처리](../../../../packages/rendering/src/features/material/runtime-raster.ts) · [형상](../../../../packages/rendering/src/features/material/geometry.ts) | 거리장, 연결 성분, 퇴적, 곡률·접촉·두께, 메쉬 위의 칠하기와 실제 변위를 먼저 검토한다. | 이웃 폭이 고정된 처리와 전체 연결 성분은 페이지별 독립 처리가 다르다. 안쪽 광선이 빠져나간 두께 0과 실측 0을 구분해야 한다. |
@@ -75,7 +75,7 @@
 
 **헤링본 벽돌 → 헤링본 마루 → 데님.** 재료와 분리한 반복 좌표에서 방향, 조각 ID, 가장자리까지의 거리를 구한다. 벽돌은 줄눈을 만들고 마루는 그 좌표로 도관과 나이테를 회전시킨다. 데님은 반복 셀을 쓰되 실의 위아래 순서가 필요하다. 단순 회전이 실패하면 먼저 유한 주기의 교차표를 `repeat`와 조건 마스크로 합성한다. 이 세 외형은 후속 검증 대상이다.
 
-**녹슨 철판 → 젖은 철판 → 마모된 문고리.** [실행 가능한 녹의 합성](../../../../examples/rendering/materials/recipes.ts)을 강우 함수 안에서 펼쳐도 건조와 우천 결과가 각각 같았다. 철판의 산화와 황동의 녹청은 생성 원인을 구별하되 같은 국소 피복·마모 규칙을 쓸 수 있다. 라이브러리 원본과 부품별 적용값을 구분하는 [브라우저 시험](../../../../packages/editor/tests/material-walk-coats.mjs)을 재사용한다.
+**녹슨 철판 → 젖은 철판 → 마모된 문고리.** [실행 가능한 녹의 합성](../../../../libraries/materials/recipes.ts)을 강우 함수 안에서 펼쳐도 건조와 우천 결과가 각각 같았다. 철판의 산화와 황동의 녹청은 생성 원인을 구별하되 같은 국소 피복·마모 규칙을 쓸 수 있다. 라이브러리 원본과 부품별 적용값을 구분하는 [브라우저 시험](../../../../packages/editor/tests/material-walk-coats.mjs)을 재사용한다.
 
 <a id="minimal"></a>
 ## 4. 코어를 작게 유지하는 판단

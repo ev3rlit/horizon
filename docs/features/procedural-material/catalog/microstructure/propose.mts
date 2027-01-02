@@ -6,8 +6,8 @@ import {
   catalogHost,
   composeCatalogEntry,
   catalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
-import { microstructureSchema } from '../../../../../examples/rendering/materials/catalog/types'
+} from '../../../../../libraries/materials/catalog/index'
+import { microstructureSchema } from '../../../../../libraries/materials/catalog/types'
 import { read, hash } from '../improvement/reference.mjs'
 import { scope, keyOf, original, calls, parentTrial } from './prior.mjs'
 import { fitter } from './fit.mjs'
@@ -46,9 +46,9 @@ const methods: Record<string, () => (id: string) => Record<string, unknown>> = {
 }
 const fit = methods[name]()
 const code = [
-  'examples/rendering/materials/catalog/art-detail.ts',
-  'examples/rendering/materials/catalog/art.ts',
-  'examples/rendering/materials/catalog/art-patterns.ts',
+  'libraries/materials/catalog/art-detail.ts',
+  'libraries/materials/catalog/art.ts',
+  'libraries/materials/catalog/art-patterns.ts',
   'packages/rendering/src/features/material/primitives.ts',
 ]
 const implementation = Object.fromEntries(code.map((path) => [path, hash(readFileSync(path))]))

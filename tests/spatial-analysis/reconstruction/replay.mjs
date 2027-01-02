@@ -1,4 +1,5 @@
 // No PH04, source adapter, authoring host or analysis cache is needed to replay the frozen bundles.
+import { asset } from './assets.mjs'
 import { build } from 'esbuild'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -47,7 +48,7 @@ const runner = `
 `
 const replay = []
 for (const { id } of read('selection')) {
-  const doc = read('ir/' + id),
+  const doc = asset('base', id),
     claim = read(id + '-101')
   assert.deepEqual(doc.bundle.graph.source.bindings, [])
   assert.deepEqual(doc.bundle.graph.definitions, [])

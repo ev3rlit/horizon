@@ -1,5 +1,5 @@
 import type { MaterialGraphFile } from '@everlight/rendering/material'
-import type { catalogEntries } from '../../../examples/rendering/materials/catalog'
+import type { catalogEntries } from '@everlight/materials'
 import type { Editor } from './model/editor'
 
 export type MaterialSummary = Pick<

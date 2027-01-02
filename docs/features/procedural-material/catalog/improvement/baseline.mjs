@@ -27,15 +27,18 @@ const later = new Set([
   'examples/rendering/materials/catalog/spectra.ts',
   'examples/rendering/materials/subsurface.ts',
 ])
-for (const root of ['packages/rendering/src', 'examples/rendering/materials']) {
+// Keep the paths in the frozen 04A recipe, even for sources now owned by the library.
+const locations = new Map()
+for (const root of ['packages/rendering/src', 'examples/rendering/materials', 'libraries/materials']) {
   for (const rel of readdirSync(root, { recursive: true })) {
-    const path = join(root, rel)
+    const path = join(root === 'libraries/materials' ? 'examples/rendering/materials' : root, rel)
+    locations.set(path, join(root, rel))
     if (rel.endsWith('.ts') && !rel.includes('test.') && !later.has(path)) paths.push(path)
   }
 }
 assert.equal(paths.length, info.count)
 function invert(file, patch) {
-  const src = previousSource(file)
+  const src = previousSource(locations.get(file) ?? file)
   if (!patch) return src
   assert.equal(patch.file, file)
   assert.equal(hash(src), patch.from, file + ' has drifted')
@@ -87,7 +90,7 @@ if (action === 'capture') {
   assert.ok(Number.isInteger(+part) && Number.isInteger(+count) && +part >= 0 && +count > +part)
   const dimensions = planeExtent(JSON.parse(readFileSync(join(here, 'stone-plane.json'))))
   const contents = readFileSync(join(here, 'capture.mts'), 'utf8').replace(
-    '../../../../../examples/rendering/materials/catalog/index',
+    '../../../../../libraries/materials/catalog/index',
     './examples/rendering/materials/catalog/index',
   )
   const outfile = resolve(root, 'baseline', 'capture-' + part + '.cjs')

@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { packMaterialGraph } from '@everlight/rendering/material'
 import { pathToFileURL } from 'node:url'
-import { host, output } from './play.mjs'
+import { host, materialPath } from './play.mjs'
 
 const ref = (ref, port = 'value') => ({ ref, port })
 export function recipe(stage, seed = 29) {
-  const graph = JSON.parse(readFileSync(new URL('./study.json', import.meta.url)))
+  const graph = JSON.parse(
+    readFileSync(new URL('../../../libraries/materials/icelandic-lava/v1.graph.json', import.meta.url)),
+  )
   const options = graph.source.program.compose[1].options.body.compose[0].options
   options.seed = seed
   const rock = graph.definitions.find((d) => d.use === 'rock.icelandicLava@1')
@@ -133,6 +135,6 @@ export function recipe(stage, seed = 29) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const doc = recipe('finish')
-  writeFileSync(output + '/material.json', JSON.stringify(doc) + '\n')
+  writeFileSync(materialPath, JSON.stringify(doc) + '\n')
   console.log(doc.bundle.digest)
 }

@@ -3,7 +3,7 @@ import { createMaterialGraph, materialBake, surface } from '@everlight/rendering
 import { print, literal } from '../../src/features/material/node'
 import { sceneData, sceneHost, type RenderScene } from '../../src/host'
 import { extent, feature, lifetime, pass, render, texture, write } from '../../src/index'
-import { catalogHost, openCatalogEntry } from '../../../../examples/rendering/materials/catalog/index'
+import { catalogHost, openCatalogEntry } from '../../../../libraries/materials/catalog/index'
 export const size = 32
 export function catalogScene(ids: readonly string[], precision: 'half' | 'full' = 'half') {
   const cases = ids.map((id, i) => {

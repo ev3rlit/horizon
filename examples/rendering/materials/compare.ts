@@ -8,7 +8,7 @@ import {
   materialSamples,
   type MaterialSampleSet,
 } from '@everlight/rendering/material'
-import { castWall } from './recipes'
+import { castWall } from '../../../libraries/materials/recipes'
 import { readWallReference, wallReference } from './reference'
 
 const directory = process.argv[2],

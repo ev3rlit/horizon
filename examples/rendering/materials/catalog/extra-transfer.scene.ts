@@ -10,7 +10,7 @@ import {
   materialTransferPixel,
   materialTransferMaps,
 } from '@everlight/rendering/material'
-import { catalogEntries, catalogVariants, openCatalogEntry } from './index'
+import { catalogEntries, catalogVariants, openCatalogEntry } from '../../../../libraries/materials/catalog/index'
 
 export const width = 32
 // Rows are independent material states. The background is invariant along Y,

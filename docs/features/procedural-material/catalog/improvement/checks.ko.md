@@ -9,8 +9,8 @@
 | 조건 | 확인한 범위 | 미달 또는 남은 확인 |
 | --- | --- | --- |
 | K17 | [원본별 대조](scorecard.tsv), [주 무늬 제거](negative.tsv), [같은 설명 80건](peer.jsonl), [5개 시드](seed-report.json)와 [1K 결과](grid-score.tsv) | **미달**이다. [1K 주파수](impact.tsv) 미달이 641개다. 128²에서 본래 주 무늬를 제거해도 통과하는 시편이 있다. 색상만으로 고유성을 인정할 수 없다. |
-| K15 | [메시 판정](optics.json), [경계·전반사·피막·산란](optical-controls.json), [철망·원단](openings.json), [헤링본 배치](../../../../../examples/rendering/materials/catalog/art.test.ts) | **미달**이다. 가린 광선을 판정해도 원단의 개구율이 원본과 다르다. 실제 그림자와 광학 기준 촬영물이 더 필요하다. |
-| K18 | [25종·87개 상태](optical-observations.jsonl), [시드와 해상도](seed-footprint.json), [추가 재료](../../../../../examples/rendering/materials/catalog/extra.test.ts) | 광학 상수에 실측값과 가정값이 공존한다. 두께·역광·곡면·방향 변화의 실제 오차는 남았다. |
+| K15 | [메시 판정](optics.json), [경계·전반사·피막·산란](optical-controls.json), [철망·원단](openings.json), [헤링본 배치](../../../../../libraries/materials/catalog/art.test.ts) | **미달**이다. 가린 광선을 판정해도 원단의 개구율이 원본과 다르다. 실제 그림자와 광학 기준 촬영물이 더 필요하다. |
+| K18 | [25종·87개 상태](optical-observations.jsonl), [시드와 해상도](seed-footprint.json), [추가 재료](../../../../../libraries/materials/catalog/extra.test.ts) | 광학 상수에 실측값과 가정값이 공존한다. 두께·역광·곡면·방향 변화의 실제 오차는 남았다. |
 | K13 | [두 API의 장치 대조](release.json), [계획 선택](view-planning.json), [구체 경로](large-report.json) | [시간 판정](timing.json)에서 지연과 미측정이 남았다. 선택 비용은 추정치다. 전체 직접·굽기·혼합의 독립 촬영이 필요하다. |
 | K02 | [원본 내역](originals.json), [채널 예외 12건](exceptions.tsv), [석벽 평면](stone-plane.json) | 제작 치수와 물성·광학 측정의 근거를 구분한다. 실제 높이 환산·법선 부호와 촬영 불확실성 확인이 남은 건은 유사도를 통과 처리하지 않는다. |
 | K03 | [원자료 계보와 격리](acceptance.test.mjs), [설치본 재실행](restart.json) | 개발 자료의 역할 교환과 중복 크롭을 거절했다. [독립 표](gates.json)에 접수한 원자료·응답은 0건이다. |
@@ -20,7 +20,7 @@
 | 조건 | 확인한 범위와 재현 근거 |
 | --- | --- |
 | K01 | [배정·집합 검산](../contract.test.mjs)과 [번들 재대조](bundle-check.json)에서 878개와 25개, 47개 군의 148경로와 추가 6개 군을 확인했다. 변형이 있는 키와 실행 파일 수는 분리했다. |
-| K04 | [선택 설치](../../../../../examples/rendering/materials/catalog/installed.test.ts), [라이브러리](../../../../../examples/rendering/materials/catalog/library.test.ts), [시작 기록](startup.jsonl)에서 지문 충돌·의존성 실패·비선택 본문 읽기·선택 교체를 확인했다. |
+| K04 | [선택 설치](../../../../../libraries/materials/catalog/installed.test.ts), [라이브러리](../../../../../examples/rendering/materials/catalog/library.test.ts), [시작 기록](startup.jsonl)에서 지문 충돌·의존성 실패·비선택 본문 읽기·선택 교체를 확인했다. |
 | K05 | [피복 추출·기재 변경](../../verification/contract.test.mts), [펼치기와 복원](../contract.test.mjs), [닫힌 패키지 재생](../replay.jsonl)을 확인했다. |
 | K06 | [기존 계약](../contract.test.mjs)의 단위 및 같은 비율 출력 교환과 [선언 해석](../../../../../packages/rendering/tests/procedural-source.test.ts)의 단위·타입 검사를 재실행했다. |
 | K07 | [판과 변경 대상](../contract.test.mjs), [동시 편집과 고정 의존성](../../../../../examples/rendering/materials/catalog/library.test.ts)을 확인했다. 모든 외부 편집 도구의 동시 저장을 재현한 범위는 아니다. |
@@ -30,7 +30,7 @@
 | K11 | [확정 틱과 수분·마모의 별도 상태](../../../../../examples/rendering/materials/catalog/placement.test.ts), [멈춤과 재개](../../../../../packages/rendering/tests/procedural-runtime-state.test.ts)를 확인했다. |
 | K12 | [전역 연결·경계와 증분 무효화](../../../../../packages/rendering/tests/procedural-runtime-fields.test.ts)와 [확대 창의 중첩](windows.tsv)을 확인했다. |
 | K14 | [최소 예산과 1바이트 부족](../contract.test.mjs), [페이지 교체](../../../../../packages/rendering/tests/procedural-runtime-pages.test.ts), [장치 소실과 복원](recovery.jsonl)을 검사했다. [WebGPU 계산](worker-recovery-webgpu.json)과 [WebGL 2 계산](worker-recovery-webgl2.json)은 네 맵을 복원했다. [WebGPU 표시](display-loss-webgpu.json)와 [WebGL 2 표시](display-loss-webgl2.json)는 **복구 실패**다. 그래프와 화면의 복구는 [P4](../improvement.ko.md#p4)에서 구분한다. |
-| K16 | [승인된 손실·낡은 입력](../../../../../examples/rendering/materials/catalog/static-glb.test.ts), [정적 맵과 교환](../../../../../packages/editor/tests/material-exchange.test.ts)을 실행했다. 특정 정적 형식이 모든 동적 동작을 보존한다고 가정하지 않는다. |
+| K16 | [승인된 손실·낡은 입력](../../../../../libraries/materials/catalog/static-glb.test.ts), [정적 맵과 교환](../../../../../packages/editor/tests/material-exchange.test.ts)을 실행했다. 특정 정적 형식이 모든 동적 동작을 보존한다고 가정하지 않는다. |
 | K19 | [채점](../../../../../packages/rendering/tests/procedural-research-quality.test.ts), [누락·투표](../../../../../packages/rendering/tests/procedural-research-benchmark.test.ts), [지문·원장 변조](acceptance.test.mjs)를 검사했다. |
 | K20 | [세 프로세스에서 종료·재개](restart.json)하고 [새 설치의 실행 파일](bundle-check.json)을 모두 검산했다. 기동 중 장치 소실과 사용자 강제 종료를 동시에 발생시킨 시험은 남았다. |
 

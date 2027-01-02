@@ -105,7 +105,7 @@ WebGL 2에서 일치한 표본은 첫 측정 뷰의 순번 2, 제출 34, 25.3516
 
 ## RD-03 · 실제 자갈 재질과 16점 대조군
 
-[실제 지면](../../../../examples/rendering/physical/materials.ts)의 물기·이끼 아래 [자갈](../../../../examples/rendering/materials/gravel.ts)은 좌표를 변형하고 흔들림 0.85를 적용한다. 큰 자갈은 크기 0.065·시드 300, 작은 자갈은 크기 0.0208·시드 310이다. [cells_find·cells_edge](../../../../packages/rendering/src/features/material/shaders/noise.ts)는 인접 후보에서 최근접 두 점을 구한 뒤 방향과 저장 거리에서 경계 기울기를 만든다.
+[실제 지면](../../../../examples/rendering/physical/materials.ts)의 물기·이끼 아래 [자갈](../../../../libraries/materials/gravel.ts)은 좌표를 변형하고 흔들림 0.85를 적용한다. 큰 자갈은 크기 0.065·시드 300, 작은 자갈은 크기 0.0208·시드 310이다. [cells_find·cells_edge](../../../../packages/rendering/src/features/material/shaders/noise.ts)는 인접 후보에서 최근접 두 점을 구한 뒤 방향과 저장 거리에서 경계 기울기를 만든다.
 
 [셀 검사](../../../../examples/rendering/execution/measure/cells.ts)의 `reference`는 간격 1, 흔들림 0, x 차이가 가장 큰 동률 없는 16점이다. 둘째 점은 x축 이웃이므로 두 벡터의 길이, 거리 차의 절반과 그 기울기를 직접 계산할 수 있다. 이번 `cells`는 16개 기대값과 출력 묶음 `[2,1]`을 만들었고 `passed=null`이다. 이전 05에서 두 API가 세 부동소수점 출력의 허용 오차 10⁻⁵를 통과했다.
 

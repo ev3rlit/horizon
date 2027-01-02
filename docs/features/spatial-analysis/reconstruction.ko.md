@@ -1,8 +1,8 @@
 # Poly Haven 6종 재합성 검증
 
-**[최종 판재 IR](evidence-conditional/brown_planks_03.json)** · 사용자 피드백에 따라 [세로선을 제거했다](evidence-conditional/planks.png). 아래 표와 그림은 실험 당시의 기록이다.
+**[최종 판재 IR](../../../libraries/materials/reconstructions/edits/brown_planks_03.json)** · 사용자 피드백에 따라 [세로선을 제거했다](evidence-conditional/planks.png). 아래 표와 그림은 실험 당시의 기록이다.
 
-2027-01-01 · [조명과 채널을 바꿔 비교](evidence-reconstruction/comparison.html) · [6개 생성 IR](evidence-reconstruction/ir/) · [18건의 결과](evidence-reconstruction/summary.json) · [계획](evidence-reconstruction/plan.json) · [원장](evidence-reconstruction/ledger.jsonl)
+2027-01-01 · [조명과 채널을 바꿔 비교](evidence-reconstruction/comparison.html) · [6개 생성 IR](../../../libraries/materials/reconstructions/base/) · [18건의 결과](evidence-reconstruction/summary.json) · [계획](evidence-reconstruction/plan.json) · [원장](evidence-reconstruction/ledger.jsonl)
 
 **기존 B와 동일한 시드 101에서 주 오차를 4종에서 줄이고 2종에서 유지했다.** 6종 모두 기존 구조 검사를 통과했고 세 스케일의 질감 오차와 세 가지 PBR 관계 오차가 감소했다. 두 추가 시드까지 포함하면 18건 중 17건이 네 조건을 함께 충족했다. 암석은 시드 827에서 방향 분포 오차가 40.1% 증가했다.
 
@@ -18,12 +18,12 @@
 
 | 재질 | 주 오차 | 기존 B | 이전 골격 마감 | 이번 IR | B 대비 주 오차 | 질감 오차 감소 | 관계 오차 감소 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [모래](evidence-reconstruction/ir/sand_01.json) | 높이 폭 | 0.3970 | 7.8370 | 0.3970 | 유지 | 80.3% | 59.9% |
-| [진흙](evidence-reconstruction/ir/brown_mud.json) | 입자 지름 | 0.9471 | 27.6929 | 0.9471 | 유지 | 69.1% | 70.1% |
-| [판재](evidence-reconstruction/ir/brown_planks_03.json) | 높이 폭 | 0.05157 | 0.18816 | 0.00122 | 97.6% 감소 | 66.7% | 66.5% |
-| [벽돌](evidence-reconstruction/ir/brick_4.json) | 반복 | 0.03250 | 0.12273 | 0.02681 | 17.5% 감소 | 71.7% | 84.9% |
-| [콘크리트](evidence-reconstruction/ir/concrete_floor.json) | 입자 지름 | 7.8842 | 32.7087 | 4.2628 | 45.9% 감소 | 82.8% | 90.8% |
-| [암석](evidence-reconstruction/ir/rock_01.json) | 방향 분포 | 0.03675 | 0.06936 | 0.02780 | 24.4% 감소 | 61.4% | 76.0% |
+| [모래](../../../libraries/materials/reconstructions/base/sand_01.json) | 높이 폭 | 0.3970 | 7.8370 | 0.3970 | 유지 | 80.3% | 59.9% |
+| [진흙](../../../libraries/materials/reconstructions/base/brown_mud.json) | 입자 지름 | 0.9471 | 27.6929 | 0.9471 | 유지 | 69.1% | 70.1% |
+| [판재](../../../libraries/materials/reconstructions/base/brown_planks_03.json) | 높이 폭 | 0.05157 | 0.18816 | 0.00122 | 97.6% 감소 | 66.7% | 66.5% |
+| [벽돌](../../../libraries/materials/reconstructions/base/brick_4.json) | 반복 | 0.03250 | 0.12273 | 0.02681 | 17.5% 감소 | 71.7% | 84.9% |
+| [콘크리트](../../../libraries/materials/reconstructions/base/concrete_floor.json) | 입자 지름 | 7.8842 | 32.7087 | 4.2628 | 45.9% 감소 | 82.8% | 90.8% |
+| [암석](../../../libraries/materials/reconstructions/base/rock_01.json) | 방향 분포 | 0.03675 | 0.06936 | 0.02780 | 24.4% 감소 | 61.4% | 76.0% |
 
 [기존 B](improvement.ko.md)는 시드 101에서 네 재질의 구조 검사를 통과했다. 판재는 실패했고 벽돌은 가로 반복과 행 이동의 근거가 부족했다. [이전 골격 마감](structure.ko.md)은 여섯 구조를 통과했으나 주 오차가 모두 컸다. 새 IR은 시드 101에서 이전 골격 마감 대비 여섯 주 오차도 모두 줄였다.
 

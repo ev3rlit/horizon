@@ -64,14 +64,14 @@
 
 ## 공통 합성
 
-[카탈로그 조립](../../../../examples/rendering/materials/catalog/art.ts)이 기존 `layout`·`ornament` 출력에서 영역을 얻는다. `joint`와 `patch`를 둘 다 쓰는 재질에서도 한 영역으로 합쳐 미세층을 한 번만 적용한다. [공통 정의](../../../../examples/rendering/materials/catalog/art-detail.ts) `field.detailBand@1`은 영역, 위치, 물리 길이, 시드와 감쇠를 받아 다시 합성할 수 있는 스칼라 필드를 돌려준다.
+[카탈로그 조립](../../../../libraries/materials/catalog/art.ts)이 기존 `layout`·`ornament` 출력에서 영역을 얻는다. `joint`와 `patch`를 둘 다 쓰는 재질에서도 한 영역으로 합쳐 미세층을 한 번만 적용한다. [공통 정의](../../../../libraries/materials/catalog/art-detail.ts) `field.detailBand@1`은 영역, 위치, 물리 길이, 시드와 감쇠를 받아 다시 합성할 수 있는 스칼라 필드를 돌려준다.
 
 - `noise`에 서로 다른 시드 오프셋을 주고, 영역 강도를 곱하고, 범위를 다시 맞춘다. 동일한 정의를 안료와 요철에 각각 호출한다. 일부 표면은 더 긴 파장의 높이도 이 정의로 보충한다.
 - 안료는 `gradient`와 `tint`로 표면색에 섞는다. 요철은 `displace`로 높이를 만들고 그 미분으로 법선을 결정한다. 작은 요철이 한 표본에 합쳐지면 기존 필터가 잔여 기울기 분산을 표시 거칠기에 반영할 수 있다. 고유 거칠기, 금속도와 가림은 별도로 유지한다.
 - 원본에서 반복이 뚜렷한 경우 [간격과 결 방향](microstructure/layout.mjs)을 관측한다. [배치 규칙](microstructure/register.mjs)이 물리 길이와 단차를 기존 줄눈·회전·변형 함수에 바인딩한다. 두 축의 반복이 확인되면 엇갈림도 구한다. 방향만 보이는 표면은 방향과 늘림 비율만 사용한다.
 - [조각과 바탕의 측정](microstructure/facets.mjs) 결과로 [영역별 색과 단차](microstructure/zone.mjs)를 매긴다. 줄눈이 어두운 경우와 밝은 경우, 넓은 조각과 좁은 이음새를 구분한다. 그래프에 넣는 것은 색 범위, 주기, 피복률과 단차 같은 유한한 인자다. 원본의 픽셀 위치, 위상, 창별 표본 및 에셋별 실행 분기를 사용하지 않는다.
 - 엔진의 [기존 합성 연산](../../../../packages/rendering/src/features/material/primitives.ts) 두 곳을 보강했다. `tint@1`은 수치 또는 연결한 비율 필드를 `gain`으로 받고, 새 선택 입력 `toward`로 연결한 선형색을 섞는다. 목표색을 생략하면 기존 곱셈 경로를 유지한다. `displace@1`은 진폭 0, 배율 1, 영점 이동 0일 때 연결을 검증한 뒤 바탕을 그대로 돌려준다. 두 연산은 모두 다시 합성할 수 있는 표면을 반환한다.
-- 노이즈의 `seedOffset`은 기존 기능을 재사용한다. 새 공개 프리미티브, 재질별 셰이더나 별도 실행기를 추가하지 않았다. [스키마](../../../../examples/rendering/materials/catalog/types.ts)로 데이터 경계와 단위를 확인하고 [연산 시험](../../../../packages/rendering/tests/material-displacement.test.ts)에서 선형색 혼합, 상수와 연결값의 동등성, 0 강도 및 잘못된 연결을 대조한다.
+- 노이즈의 `seedOffset`은 기존 기능을 재사용한다. 새 공개 프리미티브, 재질별 셰이더나 별도 실행기를 추가하지 않았다. [스키마](../../../../libraries/materials/catalog/types.ts)로 데이터 경계와 단위를 확인하고 [연산 시험](../../../../packages/rendering/tests/material-displacement.test.ts)에서 선형색 혼합, 상수와 연결값의 동등성, 0 강도 및 잘못된 연결을 대조한다.
 
 ## 어떤 조합을 비교하는가
 

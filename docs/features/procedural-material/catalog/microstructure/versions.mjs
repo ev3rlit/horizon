@@ -11,7 +11,13 @@ const rows = readFileSync(new URL('./previous.recipe.jsonl', import.meta.url), '
   .split('\n')
   .filter(Boolean)
   .map((s) => JSON.parse(s))
-const revisions = new Map(rows.map((r) => [resolve(r.file), r]))
+// The source bytes stay fixed. Resolve the archived paths at their current location.
+const revisions = new Map(
+  rows.map((r) => [
+    resolve(r.file.replace(/^examples\/rendering\/materials\//, 'libraries/materials/')),
+    r,
+  ]),
+)
 assert.equal(rows.length, revisions.size)
 
 export function previousSource(path) {

@@ -30,7 +30,7 @@ import {
   type MaterialPlan,
   type MaterialTool,
 } from '@everlight/rendering/material'
-import { functions, functionPalette } from './recipes'
+import { functions, functionPalette } from '../../../libraries/materials/recipes'
 import { studio } from './studio'
 
 export const materialAuthoring = {
@@ -136,7 +136,7 @@ async function runMaterial(
       return reject('extent', 'Incompatible physical extent in metres')
     if (/^catalog\.(ph|x)\./.test(finish)) {
       if (!saved) return reject('catalog', 'Catalog material needs a complete graph')
-      const { validateCatalogFile } = await import('./catalog/index.js')
+      const { validateCatalogFile } = await import('../../../libraries/materials/catalog/index.js')
       validateCatalogFile(packageSource(source) as MaterialGraphFile)
     }
     const revision =
@@ -311,7 +311,7 @@ async function runMaterial(
     if (action === 'export' && format === 'glb') {
       if (!binding || !request.output)
         return reject('unsupported', 'Choose a catalog graph and a GLB destination')
-      const { exportCatalogGlb } = await import('./catalog/static-glb.js')
+      const { exportCatalogGlb } = await import('../../../libraries/materials/catalog/static-glb.js')
       return ok({
         ...details,
         format,

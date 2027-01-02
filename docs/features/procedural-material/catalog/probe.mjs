@@ -16,7 +16,7 @@ import {
   restoreMaterial,
 } from '@everlight/rendering/material'
 import { glassParameters } from '@everlight/rendering/features'
-import { functions, functionPalette } from '../../../../examples/rendering/materials/recipes.ts'
+import { functions, functionPalette } from '../../../../libraries/materials/recipes.ts'
 import { wallReference } from '../../../../examples/rendering/materials/reference.ts'
 import { rows, groups, inventory } from './audit.mjs'
 const ok = (result) => {

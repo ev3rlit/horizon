@@ -1,6 +1,6 @@
 import { declarationReader } from '../../engine/src/authoring'
 import { parseSource } from '@everlight/rendering'
-import { functions, functionPalette } from '../../../examples/rendering/materials/recipes'
+import { functions, functionPalette } from '@everlight/materials/recipes'
 import { compileContexts, set } from '../../engine/src/context'
 import { asIssue, EngineFault, type EngineIssue, type Result } from '../../engine/src/result'
 import {

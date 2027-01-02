@@ -1,12 +1,12 @@
 # Icelandic Lava Rock · tfyhfgzl
 
-[재생 가능한 Everlight IR](material.json) · [GPU 실행 비용과 회귀 검산](performance.ko.md) · [작업 가설](../proposal.ko.md) · [생성 규칙](../../../../../scripts/composable-learning/lava/recipe.mjs) · [관측 코드](../../../../../scripts/composable-learning/lava/check.mjs)
+[재생 가능한 Everlight IR](../../../../../libraries/materials/icelandic-lava/material.json) · [GPU 실행 비용과 회귀 검산](performance.ko.md) · [작업 가설](../proposal.ko.md) · [생성 규칙](../../../../../scripts/composable-learning/lava/recipe.mjs) · [관측 코드](../../../../../scripts/composable-learning/lava/check.mjs)
 
 ![시드 29, 2 m 정사각형, 512² 합성 스튜디오 조명. 절차적 출력만 사용했다.](preview.png)
 
 ## 무엇을 바꿨나
 
-기존에 관찰한 외부 사례다. 이전 시안 [study](../../../../../scripts/composable-learning/lava/study.json)를 기준으로 같은 시드에서 구조와 마감을 차례로 바꿨다. Poly Haven 04 기록과 분리했다.
+기존에 관찰한 외부 사례다. 이전 시안 [study](../../../../../libraries/materials/icelandic-lava/v1.graph.json)를 기준으로 같은 시드에서 구조와 마감을 차례로 바꿨다. Poly Haven 04 기록과 분리했다.
 
 1. **암판과 파편**. 높이의 두 축에 뚜렷한 주기는 없었고, 대각선 절리가 평탄한 암판과 잘게 깨진 영역을 가른다. 이전 시안은 구조 검사를 통과했지만 표면의 급경사 비율이 높았다. 회전과 늘임을 바꾼 좌표에 같은 `field.lavaJoint@2`를 네 번 사용했다. 암판 217 mm, 길게 늘인 단차 180 mm, 파편 83 mm, 작은 조각 34 mm는 변환 전 셀 크기다. 단차까지의 거리와 저주파 변동으로 파편의 세기를 달리했다.
 2. **표면 반응**. 미세 법선을 강하게 주면 파편이 모래처럼 보였고 좁은 경계를 겹치면 직선이 두드러졌다. 균열 주변 마스크로 `scaleSlope`의 이득을 바꾸고 `fineSlope`로 국소 기울기를 더했다. `respond`로 14°부터 58° 사이에서 점차 어둡고 거친 쪽으로 섞었다. 높이와 무관하게 거칠기를 조정했을 때와 비교하려고 각 조건의 중간 단계도 보존했다. 구조판과 마감판은 세 조건 모두 높이 배열의 해시가 같다.

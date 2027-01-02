@@ -108,7 +108,7 @@ test('The studio uses the baked source document and only updates lighting when c
 })
 
 test('An edited document can switch finishes without leaking values between homonymous calls', async () => {
-  const { default: pair } = await import('../../../examples/rendering/materials/peeling.source.json', {
+  const { default: pair } = await import('../../../libraries/materials/peeling.source.json', {
     with: { type: 'json' },
   })
   let requests = 0

@@ -18,7 +18,7 @@ await build({
   stdin: {
     contents: `
  import {createMaterialGraph,bakeMaterial} from '@everlight/rendering/material'
- import {catalogHost,openCatalogEntry} from './examples/rendering/materials/catalog'
+ import {catalogHost,openCatalogEntry} from './libraries/materials/catalog'
  export function prepare(id){
   const source=openCatalogEntry(id)
   const state=createMaterialGraph({...catalogHost,source}).read()

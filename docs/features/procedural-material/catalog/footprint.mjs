@@ -7,7 +7,7 @@ const common =
   'export {createMaterialGraph,bakeMaterial,restoreMaterial,materialPrimitives,materialPalette} from "@everlight/rendering/material";'
 async function measure(symbols) {
   const source = symbols
-    ? common + 'export {' + symbols + '} from "./examples/rendering/materials/catalog/index.ts";'
+    ? common + 'export {' + symbols + '} from "./libraries/materials/catalog/index.ts";'
     : common
   const result = await build({
     stdin: { contents: source, loader: 'ts', resolveDir },

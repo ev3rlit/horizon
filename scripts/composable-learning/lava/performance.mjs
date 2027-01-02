@@ -1,12 +1,12 @@
 import { withLavaPage } from './gpu.mjs'
 import { recipe } from './recipe.mjs'
-import { output } from './play.mjs'
+import { materialPath } from './play.mjs'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
 const seeds = [29, 29, 101, 71, 42, 29, 101, 71, 42, 29, 101, 71, 42, 29, 29]
 const docs = Object.fromEntries([...new Set(seeds)].map((s) => [s, recipe('finish', s)]))
-assert.deepEqual(docs[29], JSON.parse(readFileSync(output + '/material.json', 'utf8')))
+assert.deepEqual(docs[29], JSON.parse(readFileSync(materialPath, 'utf8')))
 const result = await withLavaPage(async (page, { browser }) => ({
   browser: browser.version(),
   ...(await page.evaluate((x) => globalThis.measure(x), { docs, seeds })),

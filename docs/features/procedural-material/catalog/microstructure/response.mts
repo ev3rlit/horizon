@@ -10,7 +10,7 @@ import {
   materialSampler,
   type SampleInstruction,
 } from '../../../../../packages/rendering/src/features/material/sample'
-import { catalogHost } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogHost } from '../../../../../libraries/materials/catalog/index'
 import { hash, read, readReference } from '../improvement/reference.mjs'
 import { rows } from '../audit.mjs'
 import { original, scope, geometry, index, summary, spectra, readGraph } from './prior.mjs'

@@ -8,7 +8,7 @@ import {
   catalogEntries,
   openCatalogEntry,
   catalogVariants,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 import assert from 'node:assert/strict'
 const [out, part, count, ...selected] = process.argv.slice(2)
 const hash = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex')

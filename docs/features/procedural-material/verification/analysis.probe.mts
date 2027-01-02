@@ -30,7 +30,7 @@ import { compileContexts, read, set } from '../../../../packages/engine/src/cont
 import { field as volume } from '../../../../packages/engine/src/field/index.ts'
 import { EngineFault } from '../../../../packages/engine/src/result.ts'
 import * as operation from '../../../../packages/engine/src/operation/index.ts'
-import { concrete } from '../../../../examples/rendering/materials/concrete.ts'
+import { concrete } from '../../../../libraries/materials/concrete.ts'
 import { studio } from '../../../../examples/rendering/materials/studio.ts'
 import close from '../../../../examples/rendering/materials/close.scene.ts'
 

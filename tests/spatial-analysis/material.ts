@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as material from '@everlight/rendering/material'
-import { catalogHost, openCatalogEntry } from '../../examples/rendering/materials/catalog'
+import { catalogHost, openCatalogEntry } from '../../libraries/materials/catalog'
 import { referenceFixture, id } from './reference.mjs'
 
 type Surface = material.MaterialObservation

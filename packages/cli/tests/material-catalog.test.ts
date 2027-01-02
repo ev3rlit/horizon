@@ -7,8 +7,8 @@ import {
   openCatalogEntry,
   catalogVariants,
   catalogHost,
-} from '../../../examples/rendering/materials/catalog/index.js'
-import { functions } from '../../../examples/rendering/materials/recipes.js'
+} from '../../../libraries/materials/catalog/index.js'
+import { functions } from '../../../libraries/materials/recipes.js'
 import { materialAuthoring, materialTool } from '../../../examples/rendering/materials/tool.js'
 import { createMaterialGraph } from '../../rendering/src/features/material/graph.js'
 import { runCli } from '../src/cli.js'

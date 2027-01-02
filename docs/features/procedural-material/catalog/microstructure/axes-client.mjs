@@ -1,6 +1,6 @@
 // Run the authoring edits through the same public graph and map packing as the
 // sphere. Keep a single device for each page, and one preview session per graph.
-import { catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogRevision } from '../../../../../libraries/materials/catalog/index'
 import { catalogSpecimen, specimen } from '../../../../../examples/rendering/materials/sphere/specimen'
 import { bakeOnDevice } from '../../../../../examples/rendering/materials/sphere/device'
 import { sphereSession } from '../../../../../examples/rendering/materials/sphere/bake'

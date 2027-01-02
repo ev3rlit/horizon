@@ -8,7 +8,7 @@ import {
   type RenderScene,
   type Vec3,
 } from '@everlight/rendering/host'
-import { made, names } from './all'
+import { made, names } from '../../../libraries/materials/all'
 import { studio } from './studio'
 
 const place = (i: number, y: number, z: number): Vec3 => [(i - (names.length - 1) / 2) * 1.12, y, z]

@@ -7,7 +7,7 @@ import {
   type MaterialToolReport,
   type MaterialToolRequest,
 } from '@everlight/rendering/material'
-import { familySource, materialFamilies } from './recipes'
+import { familySource, materialFamilies } from '../../../libraries/materials/recipes'
 import { materialTool } from './tool'
 
 async function run(request: MaterialToolRequest) {
@@ -100,7 +100,7 @@ for (const finish of materialFamilies)
   })
 
 test('The same damage function drives plaster and coated steel in separate finish scopes', async () => {
-  const { default: source } = await import('./peeling.source.json', { with: { type: 'json' } })
+  const { default: source } = await import('../../../libraries/materials/peeling.source.json', { with: { type: 'json' } })
   const wall = { source, finish: 'concrete', resolution: 32, call: ['damage'], action: 'bake' } as const
   const metal = { ...wall, finish: 'steel' }
   const before = await run(wall),

@@ -7,7 +7,7 @@ import { planMaterialView, field, surface } from '@everlight/rendering/material'
 import { catalogSpecimen, specimen } from '../../../../../examples/rendering/materials/sphere/specimen'
 import { sphereSession, bakeSphereMaps } from '../../../../../examples/rendering/materials/sphere/bake'
 import { lines, hash } from './reference.mjs'
-import { catalogEntry, composeCatalogEntry } from '../../../../../examples/rendering/materials/catalog'
+import { catalogEntry, composeCatalogEntry } from '../../../../../libraries/materials/catalog'
 import { sealedLog, store } from '../microstructure/evidence.mjs'
 
 const current = process.argv.includes('--microstructure')

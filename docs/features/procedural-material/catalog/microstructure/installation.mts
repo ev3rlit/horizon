@@ -12,7 +12,7 @@ import {
   catalogVariants,
   openCatalogEntry,
   composeCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 import { hash, lines, readCandidate } from '../improvement/reference.mjs'
 import { keyOf, index } from './prior.mjs'
 import { log, linesOf } from './evidence.mjs'
@@ -37,7 +37,7 @@ const data = execFileSync(
   ['docs/features/procedural-material/catalog/make-catalog.mjs'],
   { maxBuffer: 8 << 20 },
 )
-assert.equal(hash(data), hash(readFileSync('examples/rendering/materials/catalog/data.ts')))
+assert.equal(hash(data), hash(readFileSync('libraries/materials/catalog/data.ts')))
 const observed = offline ? index(log('frozen-graphs.jsonl.gz'), 'name') : null
 const out = []
 const count = { entries: 0, variants: 0, aliases: 0, unaltered: 0 }

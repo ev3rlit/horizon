@@ -13,7 +13,7 @@ import {
   catalogEntries,
   catalogVariants,
   openCatalogEntry,
-} from '../../../examples/rendering/materials/catalog'
+} from '../../../libraries/materials/catalog'
 import {
   prepareSurface,
   replaySurfaces,

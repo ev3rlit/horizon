@@ -3,14 +3,14 @@
 // A re-computation checks the equations for these geometries, not the provenance of a specimen.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { scatterSheet, waxSheet } from '../../../../../examples/rendering/materials/subsurface'
+import { scatterSheet, waxSheet } from '../../../../../libraries/materials/subsurface'
 import {
   compileMaterialTransfer,
   type MaterialLightPath,
   type MaterialScatterSite,
 } from '@everlight/rendering/material'
-import { openCatalogEntry } from '../../../../../examples/rendering/materials/catalog'
-import { optics } from '../../../../../examples/rendering/materials/catalog/spectra'
+import { openCatalogEntry } from '../../../../../libraries/materials/catalog'
+import { optics } from '../../../../../libraries/materials/catalog/spectra'
 
 const bands = Array.from({ length: 23 }, (_, i) => 430 + 10 * i)
 const degrees = Math.PI / 180

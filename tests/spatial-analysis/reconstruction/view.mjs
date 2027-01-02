@@ -1,4 +1,5 @@
 // Render only frozen Everlight graphs. Neither original samples nor directory access are needed.
+import { asset } from './assets.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import { captures } from '../../../docs/features/procedural-material/catalog/improvement/light.mjs'
@@ -15,7 +16,7 @@ const labels = ['기존 B', '이전 골격 마감', '새 재합성']
 const list = summary.results.filter((r) => r.seed === 101)
 const images = []
 function render(id, mode, n) {
-  const doc = read('ir/' + id)
+  const doc = asset('base', id)
   const result = read(id + '-101')[mode]
   const { samples } = decoded(
     'artifacts/spatial-reconstruction/' + id + '-' + mode + '.f32',
@@ -73,7 +74,7 @@ const rows = list
           '</td></tr>',
       )
       .join('')
-    return `<section><header><h2>${names[n]} <small>${id}</small></h2><a href="ir/${id}.json">생성 IR ↗</a></header><div class="grid"><div class="strip">${keys.map((k, j) => '<figure><img alt="' + names[n] + ' ' + labels[j] + '"><figcaption>' + labels[j] + '</figcaption></figure>').join('')}</div><div class="details"><strong>${namesByKey[r.metric]} 오차</strong> · ${all.filter((z) => z.joint).length}/3 시드에서 네 조건 충족<div class="scroll"><table><thead><tr><th>시드</th><th>B</th><th>새 IR</th><th>주 오차</th><th>질감</th><th>PBR 관계</th></tr></thead><tbody>${table}</tbody></table></div><small>101의 구조 검사　${r.structure.map((s, j) => labels[j] + ' ' + { pass: '통과', need: '근거 부족', fail: '실패' }[s]).join(' · ')}</small></div></div></section>`
+    return `<section><header><h2>${names[n]} <small>${id}</small></h2><a href="../../../../libraries/materials/reconstructions/base/${id}.json">생성 IR ↗</a></header><div class="grid"><div class="strip">${keys.map((k, j) => '<figure><img alt="' + names[n] + ' ' + labels[j] + '"><figcaption>' + labels[j] + '</figcaption></figure>').join('')}</div><div class="details"><strong>${namesByKey[r.metric]} 오차</strong> · ${all.filter((z) => z.joint).length}/3 시드에서 네 조건 충족<div class="scroll"><table><thead><tr><th>시드</th><th>B</th><th>새 IR</th><th>주 오차</th><th>질감</th><th>PBR 관계</th></tr></thead><tbody>${table}</tbody></table></div><small>101의 구조 검사　${r.structure.map((s, j) => labels[j] + ' ' + { pass: '통과', need: '근거 부족', fail: '실패' }[s]).join(' · ')}</small></div></div></section>`
   })
   .join('')
 const html = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Everlight · 6종 재합성 비교</title>

@@ -292,7 +292,7 @@ node --import tsx docs/features/procedural-modeling/verification/screens.ts "$ou
 
 ### P2 분석 실행 명령
 
-CLI로 재질 가이드 43건을 찾고 모듈별 공개 서명과 소스·시험을 대조했다. [도장 예제](../../../examples/rendering/materials/paint.ts)도 직렬화하고 다시 읽어 `sample [ 'opaque', 'solid' ] [ 'material.surface' ]`를 확인했다.
+CLI로 재질 가이드 43건을 찾고 모듈별 공개 서명과 소스·시험을 대조했다. [도장 예제](../../../libraries/materials/paint.ts)도 직렬화하고 다시 읽어 `sample [ 'opaque', 'solid' ] [ 'material.surface' ]`를 확인했다.
 
 ```sh
 node --import tsx packages/cli/src/main.ts find guide '재질'
@@ -303,7 +303,7 @@ node --import tsx packages/cli/src/main.ts describe api withLevels,declareField,
 node --import tsx packages/cli/src/main.ts describe api inspectModel,combineAssembly,jitteredGrid,materializeModel --module modeling
 node --import tsx packages/cli/src/main.ts describe api surfacePort,readSurface,compileField --module field
 TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --input-type=module <<'JS'
-import {paint} from './examples/rendering/materials/paint.ts'
+import {paint} from './libraries/materials/paint.ts'
 import {point,defineMaterial} from '@everlight/rendering/material'
 import {parseMaterial} from '@everlight/rendering'
 const at=point.object({shared:true})

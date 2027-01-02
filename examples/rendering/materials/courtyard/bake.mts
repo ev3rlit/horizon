@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { coatBytes, writeCoat } from './coat-atlas'
 import { PNG } from 'pngjs'
 import { createMaterialGraph } from '@everlight/rendering/material'
-import { functions, functionPalette } from '../recipes'
+import { functions, functionPalette } from '../../../../libraries/materials/recipes'
 import { surfaces, resolution, packTile, type SurfaceId, coatSize, coatIds, coats } from './surfaces'
 const requested = process.argv.slice(2)
 for (const id of requested) {

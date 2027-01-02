@@ -35,7 +35,7 @@ git archive 7380e5e0fad031066011d8a69342e4cf7873c72f | tar -xf - -C "$old"
 set -eu
 d=docs/features/procedural-material/catalog
 q=$d/improvement
-c=examples/rendering/materials/catalog
+c=libraries/materials/catalog
 a=artifacts/catalog/04
 mkdir -p "$a"
 node_modules/.bin/tsc --noEmit -p "$q/tsconfig.evidence.json"
@@ -52,7 +52,7 @@ node --import tsx --test --test-concurrency=3 \
   packages/rendering/tests/shader-link.test.ts packages/editor/tests/material*.test.ts \
   packages/editor/tests/procedural-domain-model.test.ts packages/cli/tests/material*.test.ts \
   examples/rendering/materials/*.test.ts examples/rendering/materials/courtyard/*.test.ts \
-  examples/rendering/materials/catalog/*.test.ts examples/rendering/materials/sphere/*.test.ts \
+  libraries/materials/catalog/*.test.ts examples/rendering/materials/catalog/*.test.ts examples/rendering/materials/sphere/*.test.ts \
   "$d/contract.test.mjs" "$q"/*.test.mjs
 ```
 
@@ -60,7 +60,7 @@ node --import tsx --test --test-concurrency=3 \
 
 ## 2. 제작 묶음만 설치하고 다시 연다
 
-[발행기](../../../../../examples/rendering/materials/catalog/publish.mts)는 새 폴더가 필요하다. 아래의 `out`에는 물리 크기가 확정된 재질 묶음, 재생에 필요한 실행 코드, 실행 결과만 둔다. 제품 데이터에는 측정 이미지, 원본 위치별 계수, 테스트용 정답, 검토표가 없다.
+[발행기](../../../../../libraries/materials/catalog/publish.mts)는 새 폴더가 필요하다. 아래의 `out`에는 물리 크기가 확정된 재질 묶음, 재생에 필요한 실행 코드, 실행 결과만 둔다. 제품 데이터에는 측정 이미지, 원본 위치별 계수, 테스트용 정답, 검토표가 없다.
 
 ```sh
 out=$(mktemp -d)
@@ -75,7 +75,7 @@ node --import tsx "$q/verify-bundles.mts" "$out/library"
 node --import tsx "$q/bytes.mts" "$out/library"
 ```
 
-[재기동 시험](restart.mjs)은 새 임시 폴더 안에서 세 개의 Node 프로세스를 차례로 실행한다. 제품 측 카탈로그 의존성은 [설치 판독기](../../../../../examples/rendering/materials/catalog/installed.ts) 하나인지 확인한다. 외부 모듈을 제한하고 각 실행의 파일 읽기·쓰기 경로를 분리한다. 하위 프로세스 권한을 주지 않고 fetch 호출은 거부한다. 네트워크를 포함한 OS 전역 감사는 별도다.
+[재기동 시험](restart.mjs)은 새 임시 폴더 안에서 세 개의 Node 프로세스를 차례로 실행한다. 제품 측 카탈로그 의존성은 [설치 판독기](../../../../../libraries/materials/catalog/installed.ts) 하나인지 확인한다. 외부 모듈을 제한하고 각 실행의 파일 읽기·쓰기 경로를 분리한다. 하위 프로세스 권한을 주지 않고 fetch 호출은 거부한다. 네트워크를 포함한 OS 전역 감사는 별도다.
 
 1. 설치 경로에서 972개를 열고 시드 31을 저장한다. 시드 −1인 초안은 보존할 수 있어도 발행되면 실패다.
 2. 두 번째 프로세스에는 설치 경로 읽기를 허용하지 않는다. 초안만 열었을 때 실행 계획이 없는지 검사한다. 마지막 정상본을 먼저 연 뒤 초안을 읽으면 정상 계획의 판을 확인할 수 있다. 되돌린 뒤 개인 패키지로 다시 내보낸다.

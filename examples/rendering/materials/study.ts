@@ -12,7 +12,7 @@ import {
   materialSamples,
   staticMaterialMaps,
 } from '@everlight/rendering/material'
-import { castWall } from './recipes'
+import { castWall } from '../../../libraries/materials/recipes'
 import { readWallReference } from './reference'
 import type { WallMaps } from './study-scene'
 

@@ -2,7 +2,7 @@ import { frame, present, simpleToneMap, surfaces } from '../../src/features'
 import { sceneData, sceneHost, type RenderScene } from '../../src/host'
 import { feature, pass, render, write } from '../../src/index'
 import { materialBake } from '@everlight/rendering/material'
-import { castWall } from '../../../../examples/rendering/materials/recipes'
+import { castWall } from '../../../../libraries/materials/recipes'
 export const grid = { width: 64, height: 64, extentM: [1.15, 1.15] } as const
 export const wall = castWall(7, 1)
 export const bake = materialBake('wall', wall, { ...grid, mode: 'bake', retain: true })

@@ -7,7 +7,7 @@ import { observerProgram } from './observer-program.mjs'
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
-import { catalogRevision } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogRevision } from '../../../../../libraries/materials/catalog/index'
 import { hash, lines, read } from './reference.mjs'
 
 const [arg, kind, ...ids] = process.argv.slice(2)

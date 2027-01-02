@@ -6,7 +6,7 @@
 
 ![왼쪽부터 이전 재합성, 1안, 2안, 3안. 위부터 확산광, 사광, 합성 스튜디오 조명](evidence-conditional/brick.png)
 
-왼쪽부터 [이전 재합성](evidence-reconstruction/ir/brick_4.json) · [1안](evidence-conditional/brick-1-ir.json) · [2안](evidence-conditional/brick-2-ir.json) · [3안](evidence-conditional/brick-3-ir.json)이다. 위부터 확산광, 사광, 합성 스튜디오 조명이다. 0.5 m 정사각형을 128²로 실행하고 두 배로 확대했다. 그림에는 절차적으로 생성한 표면만 썼다.
+왼쪽부터 [이전 재합성](../../../libraries/materials/reconstructions/base/brick_4.json) · [1안](../../../libraries/materials/reconstructions/edits/brick-1-ir.json) · [2안](../../../libraries/materials/reconstructions/edits/brick-2-ir.json) · [3안](../../../libraries/materials/reconstructions/edits/brick-3-ir.json)이다. 위부터 확산광, 사광, 합성 스튜디오 조명이다. 0.5 m 정사각형을 128²로 실행하고 두 배로 확대했다. 그림에는 절차적으로 생성한 표면만 썼다.
 
 ## 벽돌에서 직접 해 본 편집
 

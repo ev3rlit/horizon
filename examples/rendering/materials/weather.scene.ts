@@ -20,8 +20,8 @@ import {
   type RenderScene,
   type Vec3,
 } from '@everlight/rendering/host'
-import { moss } from './moss'
-import { rock } from './rock'
+import { moss } from '../../../libraries/materials/moss'
+import { rock } from '../../../libraries/materials/rock'
 import { studio } from './studio'
 
 /** Every body shows the same place, so that only the weather differs. */

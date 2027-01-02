@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'esbuild'
 import { bakeMaterial, packMaterialGraph, restoreMaterialGraph } from '@everlight/rendering/material'
-import { catalogHost, openCatalogEntry } from '../../examples/rendering/materials/catalog/index.ts'
+import { catalogHost, openCatalogEntry } from '../../libraries/materials/catalog/index.ts'
 import { referenceFixture, id } from './reference.mjs'
 
 const { bytes: sourceBytes } = referenceFixture()

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createMaterialGraph } from '@everlight/rendering/material'
-import moss from '../../../examples/rendering/materials/moss-wall.source.json'
+import moss from '../../../libraries/materials/moss-wall.source.json'
 import { config, presets, type Call } from '../src/material-desk'
 import {
   headHeight,

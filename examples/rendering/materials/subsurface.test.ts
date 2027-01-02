@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { type MaterialScatterSite } from '@everlight/rendering/material'
-import { extraOptics } from './catalog/extra'
-import { waxSheet, waxSurface, scatterSheet } from './subsurface'
+import { extraOptics } from '../../../libraries/materials/catalog/extra'
+import { waxSheet, waxSurface, scatterSheet } from '../../../libraries/materials/subsurface'
 
 function faces(thickness: number) {
   const sites: MaterialScatterSite[] = []

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import wall from '../../../examples/rendering/materials/moss-wall.source.json'
-import { functions, functionPalette, familySource } from '../../../examples/rendering/materials/recipes'
+import wall from '../../../libraries/materials/moss-wall.source.json'
+import { functions, functionPalette, familySource } from '../../../libraries/materials/recipes'
 import { materialTool } from '../../../examples/rendering/materials/tool'
 import {
   bakeMaterial,

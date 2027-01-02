@@ -1,0 +1,11 @@
+{
+  "name": "@everlight/pack-poly-haven",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./reconstructions": "./reconstructions.ts"
+  },
+  "dependencies": { "@everlight/materials": "0.1.0" }
+}

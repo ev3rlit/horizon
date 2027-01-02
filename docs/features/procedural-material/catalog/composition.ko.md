@@ -93,7 +93,7 @@ type Bundle = {
 
 ### 기존에 내부가 닫힌 함수
 
-[기본 등록](../../../../packages/rendering/src/features/material/primitives.ts)과 [효과 구현](../../../../packages/rendering/src/features/material/collection.ts)을 `use`별로 기본 계산, 공개 본문, 아직 펼칠 수 없는 복합 생성기로 분류한다. [기존 `rust@1`](../../../../examples/rendering/materials/recipes.ts)이 공개 본문의 예다. 03에서는 실제 사용하는 복합 생성기마다 다음 규칙을 적용한다.
+[기본 등록](../../../../packages/rendering/src/features/material/primitives.ts)과 [효과 구현](../../../../packages/rendering/src/features/material/collection.ts)을 `use`별로 기본 계산, 공개 본문, 아직 펼칠 수 없는 복합 생성기로 분류한다. [기존 `rust@1`](../../../../libraries/materials/recipes.ts)이 공개 본문의 예다. 03에서는 실제 사용하는 복합 생성기마다 다음 규칙을 적용한다.
 
 1. 기존 콜백의 입력·출력·마스크·높이와 미분, 경계·시드·클램프 동작을 먼저 고정한다. 예를 들어 `corrosion`을 표면 전체와 피복으로 구분하고, 도장 밑이 드러나는 규칙을 산화 색과 분리한다.
 2. 이미 등록된 조건·필드·표면으로 새 정의를 만들고, 공개 필드에만 있는 의미는 같은 서명 검사를 받는 얇은 호출로 노출한다. 인터페이스 연결을 위해 거대한 새 효과 연산을 만들지 않는다.

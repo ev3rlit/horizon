@@ -13,7 +13,7 @@ import {
   restoreMaterial,
   type MaterialTile,
 } from '@everlight/rendering/material'
-import { catalogEntries } from '../catalog/entries'
+import { catalogEntries } from '../../../../libraries/materials/catalog/entries'
 import { specimen } from './specimen'
 
 const cell = 64,

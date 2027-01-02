@@ -10,7 +10,7 @@ import * as material from '@everlight/rendering/material'
 import * as audit from '../procedural-material/catalog/audit.mjs'
 import * as reference from '../procedural-material/catalog/improvement/reference.mjs'
 import * as observations from '../procedural-material/catalog/improvement/observations.mts'
-import * as catalog from '../../../examples/rendering/materials/catalog/index.ts'
+import * as catalog from '../../../libraries/materials/catalog/index.ts'
 
 function read(r) {
   if (!r.ok) throw Error(JSON.stringify(r.error))

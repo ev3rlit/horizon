@@ -37,14 +37,18 @@ for (const file of [
   'examples/rendering/execution',
   'examples/rendering/physical',
   'examples/rendering/materials',
+  'libraries/materials',
 ])
   cpSync(join(source, file), join(before, file), { recursive: true })
 
+// Resolve the archived gravel patch in the private tree without modifying the measurement ledger.
+const relocate = (text) =>
+  text.replaceAll('examples/rendering/materials/gravel.ts', 'libraries/materials/gravel.ts')
 function apply(cwd, change, reverse = false) {
   function verify(column) {
     for (const [file, hashes] of Object.entries(change.sha256)) {
       const actual = createHash('sha256')
-        .update(readFileSync(join(cwd, file)))
+        .update(readFileSync(join(cwd, relocate(file))))
         .digest('hex')
       assert.equal(actual, hashes[column], 'Source differs from the recorded experiment: ' + file)
     }
@@ -52,7 +56,7 @@ function apply(cwd, change, reverse = false) {
   verify(reverse ? 1 : 0)
   execFileSync('git', ['apply', '--no-index', ...(reverse ? ['-R'] : []), '-'], {
     cwd,
-    input: change.patch,
+    input: relocate(change.patch),
   })
   verify(reverse ? 0 : 1)
 }

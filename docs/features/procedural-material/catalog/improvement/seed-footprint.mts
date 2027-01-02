@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { writeFileSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { bakeMaterial, createMaterialGraph, type Surface } from '@everlight/rendering/material'
-import { catalogHost, openCatalogEntry } from '../../../../../examples/rendering/materials/catalog/index'
+import { catalogHost, openCatalogEntry } from '../../../../../libraries/materials/catalog/index'
 import { lines, hash } from './reference.mjs'
 const tests = lines('restart-observations.jsonl').filter((x) => x.before === x.after)
 const extra = new Set(lines('optical-observations.jsonl').map((r) => r.id + '/' + r.variant))

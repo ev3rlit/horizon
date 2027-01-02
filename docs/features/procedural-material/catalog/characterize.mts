@@ -11,9 +11,9 @@ import {
 import {
   catalogEntries,
   type CatalogEntry,
-} from '../../../../examples/rendering/materials/catalog/entries'
+} from '../../../../libraries/materials/catalog/entries'
 import { target, distance, fixed, grid, colorProbe } from './color-probe.mts'
-import { phDefinitions } from '../../../../examples/rendering/materials/catalog/art'
+import { phDefinitions } from '../../../../libraries/materials/catalog/art'
 
 const ledger = readFileSync(new URL('measurements.jsonl', import.meta.url), 'utf8')
   .trim()

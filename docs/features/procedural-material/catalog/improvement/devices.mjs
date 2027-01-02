@@ -25,7 +25,7 @@ const expected = targets
   .concat(extras.map((t) => t[1]))
   .sort()
 const rev = hash(
-  readFileSync(new URL('../../../../../examples/rendering/materials/catalog/data.ts', import.meta.url)),
+  readFileSync(new URL('../../../../../libraries/materials/catalog/data.ts', import.meta.url)),
 )
 const results = []
 if (!current) assert.equal(prior.length, expected.length * 2)

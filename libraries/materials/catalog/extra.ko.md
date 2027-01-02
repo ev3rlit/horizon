@@ -1,6 +1,6 @@
 # 추가 재질 25개와 광학 시편 87종
 
-[02 설계와 대조 실험](../../../../docs/features/procedural-material/catalog/optics.ko.md) · [제작 데이터](extra-samples.ts) · [함수 조립](extra.ts) · [편집과 전수 시험](extra.test.ts) · [장치 시험](extra-transfer.gpu.ts)
+[02 설계와 대조 실험](../../../docs/features/procedural-material/catalog/optics.ko.md) · [제작 데이터](extra-samples.ts) · [함수 조립](extra.ts) · [편집과 전수 시험](extra.test.ts) · [장치 시험](../../../examples/rendering/materials/catalog/extra-transfer.gpu.ts)
 
 각 재질의 첫 상태가 기본이다. 같은 가공 상태를 기본 이름과 상태 이름으로 열어도 같은 공개 함수를 가리킨다. 다른 상태는 `catalog.x.brass.handle@1`처럼 별도의 정의를 써서 한 파일 안에서 함께 편집할 수 있다. 표의 87개는 기본 25개와 그 대조군을 합한 수다.
 
@@ -61,12 +61,12 @@ const { paths, coverage, roughness } = at(16 * 32 + 16, { direction: [0.3, 0, -1
 - `materialTransferSampler`는 굽기 결과에서 색과 노출 금속도를 읽는다. 단일 광선은 `evaluateMaterialTransfer`, 같은 기하에 여러 광선을 쏠 때는 `compileMaterialTransfer`로 준비한다. 좌표와 거리, 수위는 m, 박막은 nm, 흡수와 산란은 m⁻¹이다. 기본 광선은 (0, 0, 1)에서 −Z 방향이다. RGB 순으로 650·550·430 nm를 각각 추적한다.
 - 반사와 투과의 합에서 빠진 양은 흡수·산란·미해결 경로로 분리한다. 기본 상한은 파장마다 512개 경로와 깊이 24다. 큰 가중치를 먼저 추적하고 10⁻⁸ 미만의 가지와 예산을 넘긴 잔량은 `remaining`으로 기록한다. `inScattered`는 외부 광원이 매질에서 유입한 빛이다. `diffuseMaterialLight`는 산란에 배정한 양을 같은 연결 구역의 보이는 면에만 나눈다.
 - `moveMaterialBoundary`는 확정된 `SurfaceState`의 면적당 질량을 밀도로 나누거나 `WaterQuery`의 높이·법선을 읽거나 수위를 적용한다. 시뮬레이션의 갱신은 호출자가 맡는다. 밀도가 0인 물막에서는 영역을 제거한다. 파동 경계는 측정 위치의 접평면으로 근사한다.
-- `materialGlassParameters`는 지원되는 단층을 기존 유리 경로에 연결한다. 그 외에는 [장치 예제](extra-transfer.scene.ts)처럼 `materialTransferPixel`로 배경 위치와 투과량을 계산한다. 배경의 Z 좌표와 광선이 굴절 없이 만나는 XY 위치를 함께 준다. 잔량이 0.005를 넘거나 배경을 벗어난 광로는 거절한다. `materialTransferMaps`로 네 장을 만들고 `rasterFeature`·`fieldHost`로 전달한다. `materialTransferPass`는 세 파장별 위치에서 배경을 각각 읽고 표면광, 산란광과 합성한다.
+- `materialGlassParameters`는 지원되는 단층을 기존 유리 경로에 연결한다. 그 외에는 [장치 예제](../../../examples/rendering/materials/catalog/extra-transfer.scene.ts)처럼 `materialTransferPixel`로 배경 위치와 투과량을 계산한다. 배경의 Z 좌표와 광선이 굴절 없이 만나는 XY 위치를 함께 준다. 잔량이 0.005를 넘거나 배경을 벗어난 광로는 거절한다. `materialTransferMaps`로 네 장을 만들고 `rasterFeature`·`fieldHost`로 전달한다. `materialTransferPass`는 세 파장별 위치에서 배경을 각각 읽고 표면광, 산란광과 합성한다.
 
 ## 검증 범위
 
 ```sh
-node --import tsx --test packages/rendering/tests/material-optical-transfer.test.ts examples/rendering/materials/catalog/extra.test.ts
+node --import tsx --test packages/rendering/tests/material-optical-transfer.test.ts libraries/materials/catalog/extra.test.ts
 node --import tsx --test examples/rendering/materials/catalog/extra-transfer.gpu.ts
 ```
 

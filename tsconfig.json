@@ -4,6 +4,12 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
+      "@everlight/materials": ["./libraries/materials/catalog/index.ts"],
+      "@everlight/materials/installed": ["./libraries/materials/catalog/installed.ts"],
+      "@everlight/materials/*": ["./libraries/materials/*"],
+      "@everlight/pack-poly-haven/reconstructions": ["./packs/materials/poly-haven/reconstructions.ts"],
+      "@everlight/pack-poly-haven": ["./packs/materials/poly-haven/index.ts"],
+      "@everlight/pack-iceland-volcanic": ["./packs/environments/iceland-volcanic/index.ts"],
       "@everlight/rendering": ["./packages/rendering/src/index.ts"],
       "@everlight/rendering/offline": ["./packages/rendering/src/offline/index.ts"],
       "@everlight/rendering/lighting": ["./packages/rendering/src/lighting/index.ts"],
@@ -165,6 +171,8 @@
     "noUnusedParameters": true
   },
   "include": [
+    "libraries/materials/**/*.ts",
+    "packs/**/*.ts",
     "packages/engine/src",
     "packages/game-ui/src",
     "packages/foundation/src",

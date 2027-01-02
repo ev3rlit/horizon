@@ -24,5 +24,6 @@
 - 브랜치, 커밋, 푸시를 다룰 때는 [Git 작업 규칙](rules/git/README.md)을 따른다.
 - 게임, 예제, 데모, 장면을 제안하거나 제작하기 전에 [창작 콘셉트 제한](rules/creative-concepts/README.md)을 확인한다.
 - 기술 데모와 엔진 기능을 시연하는 예제는 채팅에서 아이디어를 제안할 때부터 제작·검증·완료 보고까지 [기술 데모 기획과 제작](rules/technical-demos/README.md)을 따른다.
+- 엔진 기능, 재사용 에셋, 목적별 팩, 예제를 추가하거나 옮길 때는 [폴더 구조와 의존 방향](rules/folder-structure/README.md)을 따른다. 개별 에셋은 `libraries/`, 이를 조합한 팩은 `packs/`에 둔다.
 - [엔진 사용법 찾기](rules/engine-usage/README.md)
 - [README 작성 규칙](rules/readme/README.md)

@@ -32,7 +32,7 @@
 2. 캔버스 빈 곳을 두 번 누르고 `brick@1`을 검색해 Enter로 추가한다. **함수 속성**에서 `widthM`을 32 cm, `mortarM`을 6 mm로 넣는다. 단위 목록에서 cm와 mm를 먼저 고른다.
 3. `noise@1`과 `crack@1`을 추가한다. 노이즈의 오른쪽 `value`를 누른 뒤 균열의 왼쪽 `mask`를 누른다. 선을 두 번 누르면 연결이 끊긴다. 속성의 참조 선택 목록에는 연결할 수 있는 출력만 보인다.
 4. **노드 미리보기**에서 `crack.mask`를 고정한다. **표면 미리보기**는 최종 출력으로 둔다. 균열의 크기와 깊이를 바꿔 차이를 본다.
-5. `crack.mask`를 빈 곳으로 끌고 `moss@1`의 `mask` 입력을 선택한다. 이끼의 `amount`와 색을 바꾼다. 줄눈까지 합친 사례는 [갈라진 벽돌과 이끼](../../../examples/rendering/materials/moss-wall.source.json)의 `grooves`에 있다.
+5. `crack.mask`를 빈 곳으로 끌고 `moss@1`의 `mask` 입력을 선택한다. 이끼의 `amount`와 색을 바꾼다. 줄눈까지 합친 사례는 [갈라진 벽돌과 이끼](../../../libraries/materials/moss-wall.source.json)의 `grooves`에 있다.
 6. `wet@1`을 추가한다. 기존 표면이 `from`으로 들어가고 새 표면이 최종 출력이 된다. **제작 도구 열기 → 시간과 날씨**에서 `weather.rain` 값을 바꾸거나 강우 이벤트를 기록한 뒤 **환경 입력 반영**을 누른다. **표면 미리보기**를 복제해 거칠기와 수분을 따로 본다.
 7. **머티리얼 자산**에 `벽/이끼`로 등록한다. 작업공간에 등록된 자산은 **자산 포함 작업공간 저장**으로 보관한다. 라이브러리의 다운로드 아이콘은 선언과 사용자 함수만 저장한다. 다시 열었을 때 직접 배치한 위치까지 유지하려면 자산으로 등록해 작업공간을 저장한다. **월드 저장**은 게임 월드를 저장한다.
 8. **제작 도구 열기 → 표면 할당**에서 **건물 입면**을 고른다. 외벽을 누르고 **파트에 할당**을 누른다. 면을 다시 누른 뒤 **원본 함수 찾기**로 돌아간다. **빈 창·창틀·기단에 예제 재질 채우기**는 직접 할당한 파트를 보존한다. 형상·할당·브러시는 별도 모델 JSON으로 저장할 수 있다.
@@ -194,7 +194,7 @@
 
 ## 4.3 펼쳐서 바꾸고 다시 쓰는 표면 함수
 
-[표면 함수](../../../packages/rendering/src/features/material/collection.ts) · [프로젝트 레시피](../../../examples/rendering/materials/recipes.ts) · [전수 베이크 및 MyMoss](../../../packages/rendering/tests/procedural-collection.test.ts) · [MyRust 재사용](../../../packages/editor/tests/material-review.test.ts)
+[표면 함수](../../../packages/rendering/src/features/material/collection.ts) · [프로젝트 레시피](../../../libraries/materials/recipes.ts) · [전수 베이크 및 MyMoss](../../../packages/rendering/tests/procedural-collection.test.ts) · [MyRust 재사용](../../../packages/editor/tests/material-review.test.ts)
 
 - [x] 4.3.1 Base Surface Coating Paint Substrate
 - [x] 4.3.2 Grain Pore Aggregate Fiber Micro Scratch
@@ -367,7 +367,7 @@ node --import tsx --test --test-concurrency=3 \
   examples/rendering/materials/*.test.ts packages/cli/tests/material*.test.ts \
   packages/editor/tests/*.test.ts packages/capability/tests/catalog.test.ts
 node --import tsx examples/rendering/materials/cli.ts author material \
-  -f examples/rendering/materials/moss-wall.source.json --finish wall \
+  -f libraries/materials/moss-wall.source.json --finish wall \
   --proposal examples/rendering/materials/winter-wall.proposal.json --dry-run --json
 npm --prefix packages/editor run build
 PRODUCTION=1 SOFTWARE_GPU=1 node --import tsx packages/editor/tests/material.mjs

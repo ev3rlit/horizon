@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { castWall } from '../../../examples/rendering/materials/recipes'
+import { castWall } from '../../../libraries/materials/recipes'
 import { fromHalf } from '../src/device/shared/pixels'
 import { toHalf } from '../src/features/common/half'
 import {

@@ -11,7 +11,7 @@ import {
   type MaterialGrid,
   type Surface,
 } from '@everlight/rendering/material'
-import { functionPalette, functions } from '../recipes'
+import { functionPalette, functions } from '../../../../libraries/materials/recipes'
 import { coatTable } from '../courtyard/coat-atlas'
 import { finishOf } from '../courtyard/finishes'
 import { coats, surfaces, type CoatId } from '../courtyard/surfaces'

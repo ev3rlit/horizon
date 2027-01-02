@@ -11,13 +11,13 @@ import {
   type Point,
   type Surface,
 } from '@everlight/rendering/material'
-import { concrete } from '../materials/concrete'
-import { gravel } from '../materials/gravel'
-import { metal } from '../materials/metal'
-import { moss } from '../materials/moss'
-import { paint } from '../materials/paint'
-import { rock } from '../materials/rock'
-import { sand } from '../materials/sand'
+import { concrete } from '../../../libraries/materials/concrete'
+import { gravel } from '../../../libraries/materials/gravel'
+import { metal } from '../../../libraries/materials/metal'
+import { moss } from '../../../libraries/materials/moss'
+import { paint } from '../../../libraries/materials/paint'
+import { rock } from '../../../libraries/materials/rock'
+import { sand } from '../../../libraries/materials/sand'
 
 const wet = (dry: Surface): Surface => surface.wet(dry, mask.slot('environment.wetness'))
 /** Moss on what faces up, in patches that several stones share. */

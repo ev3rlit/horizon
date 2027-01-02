@@ -95,11 +95,11 @@
 
 | 대상 | 먼저 다시 쓸 함수 | 차이를 드러내는 관찰 |
 | --- | --- | --- |
-| 콘크리트 · 벽돌 | [기공·균열](../../../examples/rendering/materials/concrete.ts), `field.tiles`의 행 이동과 줄눈 거리, `layer` | 크기만 바꿀 때 실제 줄눈 폭과 기공 위치가 의도한 대로 유지되는가 |
+| 콘크리트 · 벽돌 | [기공·균열](../../../libraries/materials/concrete.ts), `field.tiles`의 행 이동과 줄눈 거리, `layer` | 크기만 바꿀 때 실제 줄눈 폭과 기공 위치가 의도한 대로 유지되는가 |
 | 대리석 · 목재 | [`point.warp/stretch`](../../../packages/rendering/src/features/material/point.ts), `waves/stripes`, 물체 좌표와 거리 | 절단면의 맥과 나이테가 내부까지 이어지는가. 옹이나 파단을 넣어도 기준틀이 보존되는가 |
-| 모래 · 암석 | [바람 방향과 파문](../../../examples/rendering/materials/sand.ts), [층리와 균열](../../../examples/rendering/materials/rock.ts), 지면의 침식 연산 | 방향을 돌리면 결도 도는가. 교차하는 절리의 종료 순서가 필요할 때 점별 마스크로 충분한가 |
-| 브러시드 메탈 · 녹슨 금속 | [`steel → rust → metal`](../../../examples/rendering/materials/metal.ts), `shading.anisotropic`, 아래층을 읽는 마스크 | 홈과 반사가 같은 축을 따르는가. 산화 면적이 늘 때 금속성·거칠기·패임이 함께 변하는가 |
-| 직물 · 숲 바닥 | 교차 줄무늬와 경사, [지면 배치 시험](../../../packages/rendering/tests/scatter.test.ts#L37-L87), [이끼](../../../examples/rendering/materials/moss.ts) | 위아래 실의 교차, 낙엽의 겹침·실루엣·그림자가 실제 형상을 요구하는 지점을 구분할 수 있는가 |
+| 모래 · 암석 | [바람 방향과 파문](../../../libraries/materials/sand.ts), [층리와 균열](../../../libraries/materials/rock.ts), 지면의 침식 연산 | 방향을 돌리면 결도 도는가. 교차하는 절리의 종료 순서가 필요할 때 점별 마스크로 충분한가 |
+| 브러시드 메탈 · 녹슨 금속 | [`steel → rust → metal`](../../../libraries/materials/metal.ts), `shading.anisotropic`, 아래층을 읽는 마스크 | 홈과 반사가 같은 축을 따르는가. 산화 면적이 늘 때 금속성·거칠기·패임이 함께 변하는가 |
+| 직물 · 숲 바닥 | 교차 줄무늬와 경사, [지면 배치 시험](../../../packages/rendering/tests/scatter.test.ts#L37-L87), [이끼](../../../libraries/materials/moss.ts) | 위아래 실의 교차, 낙엽의 겹침·실루엣·그림자가 실제 형상을 요구하는 지점을 구분할 수 있는가 |
 
 ## 5. 02 Max에서 비교할 설계 쟁점
 

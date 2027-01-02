@@ -19,7 +19,7 @@ for (const side of ['before', 'after']) {
   await build({
     stdin: {
       resolveDir: dir,
-      contents: "export {openCatalogEntry} from './examples/rendering/materials/catalog/index'",
+      contents: "export {openCatalogEntry} from './libraries/materials/catalog/index'",
     },
     tsconfig: join(dir, 'tsconfig.json'),
     bundle: true,

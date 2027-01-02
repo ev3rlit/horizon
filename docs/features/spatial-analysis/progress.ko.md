@@ -1,6 +1,6 @@
 # Spatial Analysis · 진행 기록
 
-2027-01-01 · **휴리스틱 제작 검증 종료** · [최종 판재 IR](evidence-conditional/brown_planks_03.json) · [세로선 제거 전후](evidence-conditional/planks.png)
+2027-01-01 · **휴리스틱 제작 검증 종료** · [최종 판재 IR](../../../libraries/materials/reconstructions/edits/brown_planks_03.json) · [세로선 제거 전후](evidence-conditional/planks.png)
 
 사용자 피드백에 따라 판재의 반복 홈을 제거하고 판 표면의 나뭇결을 이어 붙였다. 시드 101에서 기존 13칸 주기가 사라졌고 확산광의 세로선 지지율은 0.320에서 0.016으로 줄었다. 비교 그림은 왼쪽이 수정 전, 오른쪽이 최종 결과다. 위부터 확산광·사광·합성 스튜디오 조명이다. `node --import tsx tests/spatial-analysis/conditional/view.mjs --planks`로 재생할 수 있다. 기존 실험 원장과 점수는 보존하고 추가 탐색은 여기서 마쳤다.
 

@@ -1,4 +1,4 @@
-import { functions } from '../../../examples/rendering/materials/recipes.js'
+import { functions } from '../../../libraries/materials/recipes.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile, writeFile } from 'node:fs/promises'

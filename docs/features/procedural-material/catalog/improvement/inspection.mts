@@ -13,7 +13,7 @@ import { captures } from './light.mjs'
 import {
   catalogEntries,
   openCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
+} from '../../../../../libraries/materials/catalog/index'
 
 const [root, part = '0', count = '1'] = process.argv.slice(2)
 const here = (file: string) => new URL(file, import.meta.url)

@@ -11,7 +11,7 @@ import {
 import { config, type MaterialDesk, download, presets } from './material-desk'
 import { decode } from './host/source'
 import { readDeclaration } from './model/declaration'
-import moss from '../../../examples/rendering/materials/moss-wall.source.json'
+import moss from '@everlight/materials/moss-wall.source.json'
 import { savePackage } from './model/package'
 type Props = { desk: MaterialDesk }
 const templates: Record<string, unknown> = { ...presets, moss }

@@ -12,7 +12,7 @@
 node --import tsx --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import * as material from '@everlight/rendering/material'
-import * as catalog from './examples/rendering/materials/catalog/index.ts'
+import * as catalog from './libraries/materials/catalog/index.ts'
 const unwrap = r => {
   if (!r.ok) throw Error(JSON.stringify(r.error))
   return r.value
@@ -78,7 +78,7 @@ import { hash, lines, readReference } from './docs/features/procedural-material/
 import { evaluate, tileValues, describe } from './docs/features/procedural-material/catalog/improvement/observations.mts'
 import { captures } from './docs/features/procedural-material/catalog/improvement/light.mjs'
 import * as material from '@everlight/rendering/material'
-import * as catalog from './examples/rendering/materials/catalog/index.ts'
+import * as catalog from './libraries/materials/catalog/index.ts'
 const root = process.env.PH04
 const dir = process.env.SCRATCH
 const save = (file, value) => writeFileSync(join(dir, file),
@@ -259,7 +259,7 @@ JS
 
 ```sh
 node --import tsx --input-type=module <<'JS'
-import { catalogHost } from './examples/rendering/materials/catalog/index.ts'
+import { catalogHost } from './libraries/materials/catalog/index.ts'
 import * as material from '@everlight/rendering/material'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -291,6 +291,6 @@ node --import tsx --test \
   packages/rendering/tests/material-{graph,displacement}.test.ts \
   packages/rendering/tests/procedural-research-{quality,evidence,benchmark}.test.ts \
   examples/rendering/materials/tool.test.ts \
-  examples/rendering/materials/catalog/{art,library}.test.ts \
+  libraries/materials/catalog/{art,library}.test.ts \
   docs/features/procedural-material/catalog/improvement/measurement.test.mjs
 ```

@@ -13,7 +13,7 @@
 | 집합 | 편집 가능한 키 | 크기 확인 후 실행 | 독립 설치에 포함한 실행 파일 |
 | --- | ---: | ---: | ---: |
 | [Poly Haven](polyhaven-878.tsv) | 878 | 878 | 885. 대체 색 7개 포함 |
-| [추가 재료](../../../../examples/rendering/materials/catalog/extra.ko.md) | 25 | 25 | 87. 기본 상태 포함 |
+| [추가 재료](../../../../libraries/materials/catalog/extra.ko.md) | 25 | 25 | 87. 기본 상태 포함 |
 | 합계 | 903 | 903 | 972. 별도로 목록 한 개 |
 
 <a id="sphere"></a>
@@ -60,7 +60,7 @@
 | 카탈로그 열기 포함 | 1,980,207 | 560,879 | 326,864 |
 | 검색·상태 목록 포함 | 1,981,176 | 561,311 | 327,296 |
 
-**제안.** 사용자는 에디터에서 기본 라이브러리를 바로 찾고 게임은 사용하는 그래프만 포함하는 구성이 적절하다. [실측](improvement/footprint.json)한 319.6 KiB는 선언과 합성·조회 코드의 증분이다. 구체 썸네일 834,608바이트, 3D 뷰어, 워커, 구운 텍스처와 GPU 메모리는 별도다. 완성 재질은 현재 [예제 경로](../../../../examples/rendering/materials/catalog/index.ts)에 유지한다.
+**제안.** 사용자는 에디터에서 기본 라이브러리를 바로 찾고 게임은 사용하는 그래프만 포함하는 구성이 적절하다. [실측](improvement/footprint.json)한 319.6 KiB는 선언과 합성·조회 코드의 증분이다. 구체 썸네일 834,608바이트, 3D 뷰어, 워커, 구운 텍스처와 GPU 메모리는 별도다. 완성 재질은 현재 [예제 경로](../../../../libraries/materials/catalog/index.ts)에 유지한다.
 
 ### 최초 03 구체 검증 기록
 
@@ -107,7 +107,7 @@ SPHERE_OFFLINE=1 PRODUCTION=1 node packages/editor/tests/material-sphere.mjs
 
 ```ts
 import { createMaterialGraph, packMaterialGraph } from '@everlight/rendering/material'
-import { catalogHost, openCatalogEntry } from './examples/rendering/materials/catalog/index'
+import { catalogHost, openCatalogEntry } from './libraries/materials/catalog/index'
 
 const source = openCatalogEntry('brass', 'handle')
 const graph = createMaterialGraph({ ...catalogHost, source })
@@ -137,10 +137,10 @@ node --import tsx "$cli" run material -f handle.json --finish catalog.x.brass --
 | 단계 | 구현과 근거 | 경계 |
 | --- | --- | --- |
 | P0 · K01~03 | [고정 표](targets-878.tsv)와 [파일 구성](channels.json)을 제공처의 원래 ID로 결합했다. [수집기](measure.mjs)는 Poly Haven의 1K JPG 중 색상 885장·거칠기 878장과 별도 법선 878장을 읽었다. [색과 거칠기](measurements.jsonl), [법선](normal-observations.jsonl)에 실제 URL·저작자·바이트 수·SHA-256·크기·자료 판을 남겼다. | [CC0 원자료와 예외](reference.ko.md). 모두 개발 자료다. 비표준 색 키를 원래 철자로 보존했고 첫 후보를 기본으로 사용한다. 절대 높이, 금속도·가림의 전체 채널 해석과 독립 관측은 남아 있다. |
-| P1 · K04~08 | [목록 컴파일](make-catalog.mjs), [선택·생성](../../../../examples/rendering/materials/catalog/index.ts), [정의 의존성 및 판 고정](../../../../packages/rendering/src/features/material/bundle.ts)과 [세션](../../../../packages/rendering/src/features/material/graph.ts)을 연결했다. 본문은 선택할 때만 조립한다. 실제 호출을 따라 하위 정의를 한 번씩 넣고 호스트 판·포트·순환·충돌을 확인한다. | 기존 파일이 계속 열리도록 `material.graph`에 선택적 `catalog`를 추가했다. 물리 크기·응답·광학 경계도 실행 판의 일부다. 배포 시 별도 `material.bundle`을 만든다. 그래프 지문은 변경 검사용이며 전자 서명이 아니다. |
-| P2 · K09~16 | [기존 에디터](../../../../packages/editor/src/material-library.ts), [도구](../../../../examples/rendering/materials/tool.ts), [배치](../../../../examples/rendering/materials/catalog/placement.ts), [상태 이력](../../../../examples/rendering/materials/catalog/placement-state.ts), [광학 전달](../../../../packages/rendering/src/features/material/optical-transfer.ts), [GLB](../../../../examples/rendering/materials/catalog/static-glb.ts)를 같은 선언으로 연결했다. | 안뜰은 동시에 64개 부품까지 별도 128² 바탕을 쓴다. 불투명 도막에 실제 구멍이나 유전체 경계가 필요한 재료는 거절한다. 장시간 이력 재생과 두 뷰의 실기 장치 소실·회수는 별도 검증이 필요하다. |
-| P3 · K17~18 | [12개 공통 무늬](../../../../examples/rendering/materials/catalog/art-patterns.ts), [148개 경로의 길이 설정](../../../../examples/rendering/materials/catalog/art-dimensions.ts), [결합과 상태](../../../../examples/rendering/materials/catalog/art.ts), [추가군](../../../../examples/rendering/materials/catalog/extra.ts)을 조립한다. PH 878개 본문과 제어값은 ID를 제외하고도 모두 구별된다. 신규 `coverage@1`은 기존 표면의 알파 마스크를 선언으로 노출한다. | 색 정지점은 휘도 순으로 정렬한 구간 평균이다. 거칠기는 평균, 방향은 휘도 변화, 크기는 반상관 길이에서 얻었다. 실제 구조·깊이·광학 상수는 제작 추정이 포함된다. |
-| P4 · K19~20 | [설치기](../../../../examples/rendering/materials/catalog/publish.mts)와 [독립 소비자](../../../../examples/rendering/materials/catalog/replay.mts)를 분리했다. 별도 폴더의 Node 읽기 권한을 그 폴더에 한정해 971개 실행 파일의 시드 변경·독립 재저장·재개·펼침·취소·타일 일치를 검증했다. [재생 지문](replay.jsonl) | 패키지는 원본 이미지·연구 자료·생성기·호스트 콜백을 포함하지 않는다. Node 파일 권한 제한과 샌드박스에서 실행했다. OS 수준 패킷 추적과 제3자 블라인드 검증은 수행하지 않았다. |
+| P1 · K04~08 | [목록 컴파일](make-catalog.mjs), [선택·생성](../../../../libraries/materials/catalog/index.ts), [정의 의존성 및 판 고정](../../../../packages/rendering/src/features/material/bundle.ts)과 [세션](../../../../packages/rendering/src/features/material/graph.ts)을 연결했다. 본문은 선택할 때만 조립한다. 실제 호출을 따라 하위 정의를 한 번씩 넣고 호스트 판·포트·순환·충돌을 확인한다. | 기존 파일이 계속 열리도록 `material.graph`에 선택적 `catalog`를 추가했다. 물리 크기·응답·광학 경계도 실행 판의 일부다. 배포 시 별도 `material.bundle`을 만든다. 그래프 지문은 변경 검사용이며 전자 서명이 아니다. |
+| P2 · K09~16 | [기존 에디터](../../../../packages/editor/src/material-library.ts), [도구](../../../../examples/rendering/materials/tool.ts), [배치](../../../../examples/rendering/materials/catalog/placement.ts), [상태 이력](../../../../examples/rendering/materials/catalog/placement-state.ts), [광학 전달](../../../../packages/rendering/src/features/material/optical-transfer.ts), [GLB](../../../../libraries/materials/catalog/static-glb.ts)를 같은 선언으로 연결했다. | 안뜰은 동시에 64개 부품까지 별도 128² 바탕을 쓴다. 불투명 도막에 실제 구멍이나 유전체 경계가 필요한 재료는 거절한다. 장시간 이력 재생과 두 뷰의 실기 장치 소실·회수는 별도 검증이 필요하다. |
+| P3 · K17~18 | [12개 공통 무늬](../../../../libraries/materials/catalog/art-patterns.ts), [148개 경로의 길이 설정](../../../../libraries/materials/catalog/art-dimensions.ts), [결합과 상태](../../../../libraries/materials/catalog/art.ts), [추가군](../../../../libraries/materials/catalog/extra.ts)을 조립한다. PH 878개 본문과 제어값은 ID를 제외하고도 모두 구별된다. 신규 `coverage@1`은 기존 표면의 알파 마스크를 선언으로 노출한다. | 색 정지점은 휘도 순으로 정렬한 구간 평균이다. 거칠기는 평균, 방향은 휘도 변화, 크기는 반상관 길이에서 얻었다. 실제 구조·깊이·광학 상수는 제작 추정이 포함된다. |
+| P4 · K19~20 | [설치기](../../../../libraries/materials/catalog/publish.mts)와 [독립 소비자](../../../../libraries/materials/catalog/replay.mts)를 분리했다. 별도 폴더의 Node 읽기 권한을 그 폴더에 한정해 971개 실행 파일의 시드 변경·독립 재저장·재개·펼침·취소·타일 일치를 검증했다. [재생 지문](replay.jsonl) | 패키지는 원본 이미지·연구 자료·생성기·호스트 콜백을 포함하지 않는다. Node 파일 권한 제한과 샌드박스에서 실행했다. OS 수준 패킷 추적과 제3자 블라인드 검증은 수행하지 않았다. |
 
 ### 실행 결과
 
@@ -155,7 +155,7 @@ node --import tsx "$cli" run material -f handle.json --finish catalog.x.brass --
 
 - 비교 가능 872건 중 811건은 자기 원본, 61건은 상대에 더 가까웠다. 상대 관측이 없는 5건과 폭 미확인 1건을 따로 표시했다. 같은 설명 80건의 166쌍 중 양쪽이 자기 원본에 가까운 경우는 160쌍이었다.
 - A는 중성색과 단순 구조, B는 색·거칠기 적합, C₀는 현재 제작 구조, C₁은 거칠기를 한 번 더 보정해 본 실험이다. 네 거리의 중앙값은 0.406123, 0.036473, 0.044447, 0.016103였다. `rusty_metal_grid`의 A·B는 이 격자에서 피복 표본이 없어 두 칸이 비었다. C₁은 제품에 자동 적용하지 않았다. 보조 무늬 강도를 0으로 바꿔도 처음에 344개에서 변화가 검출되지 않아 [근접 대조](detail.mts)를 추가했다.
-- `stained_pine`에서 도막이 광택 조절을 가리는 문제를 발견했다. 녹이 없는 도장면을 연마할 때 겉면에서 같은 거칠기 함수를 쓰도록 고쳤다. 실측 거칠기 1인 소나무의 24² 평균이 0.49에서 0.909로 바뀌었다. `blue_metal_plate`도 지정 상대보다 자기 원본에 가까워졌다. [회귀 시험](../../../../examples/rendering/materials/catalog/art.test.ts)은 광택과 거칠기를 바꿔도 색·피복·금속도·높이는 보존되는지 확인한다. 설치본 전체의 파일 대조에서 두 본문과 목록만 바뀌었다. 이 두 개는 독립 설치 재생, 두 장치, 24² 및 128² 진단을 다시 실행했다.
+- `stained_pine`에서 도막이 광택 조절을 가리는 문제를 발견했다. 녹이 없는 도장면을 연마할 때 겉면에서 같은 거칠기 함수를 쓰도록 고쳤다. 실측 거칠기 1인 소나무의 24² 평균이 0.49에서 0.909로 바뀌었다. `blue_metal_plate`도 지정 상대보다 자기 원본에 가까워졌다. [회귀 시험](../../../../libraries/materials/catalog/art.test.ts)은 광택과 거칠기를 바꿔도 색·피복·금속도·높이는 보존되는지 확인한다. 설치본 전체의 파일 대조에서 두 본문과 목록만 바뀌었다. 이 두 개는 독립 설치 재생, 두 장치, 24² 및 128² 진단을 다시 실행했다.
 - 수정 뒤에도 24² 전체 격자에서 차이가 반올림으로 0인 [343개의 근접 관측](detail-observations.jsonl)을 함께 보존한다. 실제 전체 폭과 높이를 그대로 두고 무늬 간격당 6개 표본, 축당 최대 8,192개로 맞췄다. 대각선의 ¼·½·¾ 지점에서 24²로 자른 세 영역 중 하나 이상에서 337개가 달라졌다. 별도로 무늬 간격 네 배 이내의 정사각 시편에서는 342개가 달라졌다. 두 검사 모두에서 차이가 없던 경우는 0개다. 판정 기준은 네 저장 평면 중 적어도 하나의 평균 절대차 0.000001 초과다. 이 검사는 조절의 효과만 확인한다. 관찰자가 원본을 구별할 수 있는지는 별도 평가해야 한다.
 - 원본 법선과 [128² 생성 표본](profiles.jsonl)의 수직축 기준 각도 분포에서 P90 차이의 중앙값은 5.93°, 최댓값은 59.98°였다. `moon_track_02`는 원본 5.96°, 생성 65.95°다. 최초 보정 대상은 달 표면 계열의 요철과 미세 기울기다. 이 관측은 픽셀 대응 오차나 EMSS가 아니다.
 - **03 미완료 항목**은 `byzantine_stone_wall`의 공식 폭 0.0000874227694680485 mm에 대한 정정 판 또는 독립 실측, 12개 예외의 물성 근거, K15의 임의 장면 가림 검증, K17의 고유 구조·대조군별 합격 및 저장소 전체 API 검사다. 04의 다중 시드·조명·성능 측정과 05의 독립 시편·사람 평가까지 완료로 집계하지 않는다. [예산·중단·재개 조건](development.ko.md#measure)은 유지한다.
@@ -168,7 +168,7 @@ node --import tsx "$cli" run material -f handle.json --finish catalog.x.brass --
 ```sh
 set -eu
 p=docs/features/procedural-material/catalog
-c=examples/rendering/materials/catalog
+c=libraries/materials/catalog
 out=$(mktemp -d)
 out=$(cd -P "$out" && pwd -P)
 node "$p/design.mjs"
@@ -195,7 +195,7 @@ cmp "$out/sorted.jsonl" "$p/profiles.jsonl"
 회귀와 실기 시험은 아래 순서로 실행한다. 브라우저 장치 시험은 다른 GPU 시험과 겹치지 않게 한다. 기존 장치 자료는 저장된 첫 실행과 재검 순서를 보존한다. 재실행 시 교정된 개구부 검사가 처음부터 적용된다.
 
 ```sh
-node --import tsx --test --test-concurrency=3 packages/rendering/tests/material*.test.ts packages/rendering/tests/procedural*.test.ts packages/rendering/tests/shader-link.test.ts packages/editor/tests/material*.test.ts packages/cli/tests/material*.test.ts examples/rendering/materials/*.test.ts examples/rendering/materials/courtyard/*.test.ts examples/rendering/materials/catalog/*.test.ts packages/editor/tests/procedural-domain-model.test.ts docs/features/procedural-material/catalog/contract.test.mjs
+node --import tsx --test --test-concurrency=3 packages/rendering/tests/material*.test.ts packages/rendering/tests/procedural*.test.ts packages/rendering/tests/shader-link.test.ts packages/editor/tests/material*.test.ts packages/cli/tests/material*.test.ts examples/rendering/materials/*.test.ts examples/rendering/materials/courtyard/*.test.ts libraries/materials/catalog/*.test.ts examples/rendering/materials/catalog/*.test.ts packages/editor/tests/procedural-domain-model.test.ts docs/features/procedural-material/catalog/contract.test.mjs
 node --import tsx --test packages/rendering/tests/gpu/catalog-material.test.ts
 node --import tsx --test examples/rendering/materials/catalog/extra-transfer.gpu.ts
 node packages/editor/tests/material-catalog.mjs

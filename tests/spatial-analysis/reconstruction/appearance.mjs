@@ -1,4 +1,5 @@
 // Additional post-freeze visual diagnostics. Only aggregate values are written.
+import { asset } from './assets.mjs'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { math } from 'everlight-engine/observation/analysis'
@@ -46,7 +47,7 @@ function inspect(s) {
 }
 for (const [i, { id }] of read(dir + '/selection.json').entries()) {
   const ctx = context(i)
-  const doc = read(dir + '/ir/' + id + '.json')
+  const doc = asset('base', id)
   const x = read(dir + '/' + id + '-101.json')
   const row = { id, reference: inspect(ctx.surface) }
   for (const k of ['B', 'S', 'new'])

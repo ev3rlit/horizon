@@ -1,3 +1,4 @@
+import { asset } from './assets.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, writeFileSync } from 'node:fs'
 import {
@@ -37,7 +38,7 @@ for (const seed of [cfg.comparison, ...cfg.unseen]) {
     output[mode] = data
     if (seed === cfg.comparison) {
       if (mode === 'new') {
-        store(dir + '/ir/' + id + '.json', doc)
+        assert.deepEqual(asset('base', id), JSON.parse(JSON.stringify(doc)))
         output.document = hash(JSON.stringify(doc))
         output.size = Buffer.byteLength(JSON.stringify(doc))
       } else {

@@ -18,6 +18,10 @@ tests: [tests/texture-foundation.test.mjs, tests/everlight-skill-material.test.m
 4. 처음 작동한 IR을 보관한다. 같은 시드·물리 영역에서 한 가설만 바꿔 [특징별 차이](spatial-analysis.md)를 본다. 작은 패치에서 놓친 긴 선이나 반복 경계는 전체 타일에서 다시 확인한다. 시각 판정이 필요하면 기본색, 사광, 2 × 2 반복을 같은 노출로 보여 준다.
 5. 사용자가 살릴 부분을 지정하면 해당 생성식의 입력과 출력을 고정한다. 변경 전후를 검산한 뒤 [원본 없는 번들](../verification/material-reconstruction.md)과 함수 사용법을 남긴다. 사용자가 결과에 만족하면 추가 탐색을 끝낸다.
 
+## 재사용할 재질의 위치
+
+저장소에서는 [재질 라이브러리](../../../../libraries/materials/README.md)의 `@everlight/materials`에서 키를 찾고 `openCatalogEntry`로 독립적인 편집본을 연다. [목적별 팩](../../../../packs/README.md)에서 Poly Haven 재합성 6종과 Icelandic Lava Rock의 원본 없는 번들을 선택할 수 있다. [폴더 구조 규칙](../../../../rules/folder-structure/README.md)에 따라 재사용할 IR은 라이브러리에 한 번만 두고, 팩에서 참조한다. 장면별 연출은 예제에, 후보와 평가 기록은 실험 문서에 남긴다.
+
 ## 바로 실행할 합성 시편
 
 [texture.mjs](../../scripts/texture.mjs)는 군락 마스크 안에만 직조 디테일을 넣는다. 두 표면에서 거칠기의 반응 방향만 바꾸고 같은 색과 형상을 유지한다. 시편은 공개 함수와 재합성 경로를 검산하며 특정 완성 재질을 요구하지 않는다. Node 24에서 실행한다.

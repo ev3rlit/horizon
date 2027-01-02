@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import {
   catalogEntry,
   composeCatalogEntry,
-} from '../../../../../examples/rendering/materials/catalog/index'
-import { microstructureSchema } from '../../../../../examples/rendering/materials/catalog/types'
+} from '../../../../../libraries/materials/catalog/index'
+import { microstructureSchema } from '../../../../../libraries/materials/catalog/types'
 import { checkLedger, records } from './ledger.mjs'
 import { keyOf, original } from './prior.mjs'
 import { log } from './evidence.mjs'

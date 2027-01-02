@@ -9,8 +9,8 @@ import {
   type Field,
 } from '@everlight/rendering/material'
 import { feature, module, wgsl } from '../../packages/rendering/src/index'
-import { metal } from '../rendering/materials/metal'
-import { paint } from '../rendering/materials/paint'
+import { metal } from '../../libraries/materials/metal'
+import { paint } from '../../libraries/materials/paint'
 
 export const wearField = fields.remap(fields.altitude(), [0, 4])
 const scratch = { u: 0.2, v: 0.25, du: 0.02, dv: 0.06 }

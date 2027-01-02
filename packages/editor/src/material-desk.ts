@@ -5,7 +5,7 @@ import {
   catalogVariants,
   openCatalogEntry,
   catalogHost,
-} from '../../../examples/rendering/materials/catalog'
+} from '@everlight/materials'
 import { compileContexts, set } from '../../engine/src/context'
 import {
   materialInputDefaults,
@@ -29,8 +29,8 @@ import {
   functionPalette,
   familySource,
   materialFamilies,
-} from '../../../examples/rendering/materials/recipes'
-import peeling from '../../../examples/rendering/materials/peeling.source.json'
+} from '@everlight/materials/recipes'
+import peeling from '@everlight/materials/peeling.source.json'
 import wall from '../../../docs/features/procedural-material/verification/wall.source.json'
 import type { Editor } from './model/editor'
 import type { MaterialPanelName } from './panels/material'

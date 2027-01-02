@@ -10,7 +10,7 @@
 [앞선 검산의 개발 자료 3종](../composable-learning/verification-revised.ko.md#L53)을 다시 읽고 기존 절차적 선언을 직접 베이크했다. [원본 대조](material.probe.mjs#L16)는 카탈로그 판본, 제작 정보, 물리 크기와 [출처 기록](../procedural-material/catalog/improvement/source.jsonl)을 맞추고 각 재질의 1K 원본 `Diffuse.jpg`, `Rough.jpg`, `nor_gl.jpg`, 16비트 `height.png` 총 12개 파일의 바이트를 SHA-256으로 확인한다. 이번 실행에서 원본을 다시 축소하지 않았다. [기존 로더](../procedural-material/catalog/improvement/reference.mjs#L34)가 저장된 128² 격자의 기록과 해시를 검증하고 색을 선형화하며 접선 공간 법선을 정규화한다. 금속성은 세 제작 선언 모두 상수 0이다.
 
 - **높이 기준**　참조는 제작 정보의 `(값 − 영점) × 배율(m)`이다. 후보는 [중립면 변환](../procedural-material/catalog/improvement/observations.mts#L27)으로 `materialSamples`의 높이에서 각 표본의 깊이 절반을 뺀다. 두 값 모두 m로 표시되므로 단위 검사만으로 영점 누락을 찾기 어렵다.
-- **생성 경로**　[카탈로그](../../../examples/rendering/materials/catalog/index.ts) → [`createMaterialGraph`, `read`, `propose`, `bakeMaterial`](material.probe.mjs#L87) 순서로 현재 선언을 실행했다. 매번 원래 그래프의 digest가 유지되고 새 계획이 유효하며 모든 단계의 `reads`가 비고 `imageMask`가 없는지 확인했다. 참조와 일치하는 물리 폭·높이를 지정했다. 원본 픽셀을 생성 입력에 연결하지 않았고 캡처와 격자는 저장하지 않는다.
+- **생성 경로**　[카탈로그](../../../libraries/materials/catalog/index.ts) → [`createMaterialGraph`, `read`, `propose`, `bakeMaterial`](material.probe.mjs#L87) 순서로 현재 선언을 실행했다. 매번 원래 그래프의 digest가 유지되고 새 계획이 유효하며 모든 단계의 `reads`가 비고 `imageMask`가 없는지 확인했다. 참조와 일치하는 물리 폭·높이를 지정했다. 원본 픽셀을 생성 입력에 연결하지 않았고 캡처와 격자는 저장하지 않는다.
 - **평가 경로**　[개발용 어댑터](../procedural-material/catalog/improvement/observations.mts#L45)가 표본과 CPU 캡처를 [`compareMaterial`](../../../packages/rendering/src/features/material/research-quality.ts#L148)에 넘긴다. EMSS는 외관·주파수·색·구조·요철·거칠기·조명을 합친 [기존 개발 지표](../procedural-material/catalog/improvement.ko.md#L72)다. 이전에 이 자료로 조정된 카탈로그를 쓰므로 독립 검증 자료에 대한 일반화나 사람의 유사도 판정을 의미하지 않는다.
 
 <a id="relationship"></a>
@@ -35,7 +35,7 @@
 <a id="seeds"></a>
 ## 3. 함수 입력 하나의 영향과 시드별 반례
 
-잔해의 [밝기 입자](../../../examples/rendering/materials/catalog/art-detail.ts#L204)와 [요철 입자](../../../examples/rendering/materials/catalog/art-detail.ts#L229)는 별개다. 두 채널이 같은 입자 신호를 쓰면 `D(Y)`가 더 커질지 시험했다. [시드별 대조](material.probe.mjs#L167)에서 `inline`만 적용한 결과가 원래 표본 전체와 같은지 먼저 확인한 뒤, `pores.amount` 입력을 `reliefGrain.value`에서 `pigmentGrain.value`로 연결했다. 각 시드에서 변경 전후의 색·거칠기·금속성 배열은 정확히 일치했다.
+잔해의 [밝기 입자](../../../libraries/materials/catalog/art-detail.ts#L204)와 [요철 입자](../../../libraries/materials/catalog/art-detail.ts#L229)는 별개다. 두 채널이 같은 입자 신호를 쓰면 `D(Y)`가 더 커질지 시험했다. [시드별 대조](material.probe.mjs#L167)에서 `inline`만 적용한 결과가 원래 표본 전체와 같은지 먼저 확인한 뒤, `pores.amount` 입력을 `reliefGrain.value`에서 `pigmentGrain.value`로 연결했다. 각 시드에서 변경 전후의 색·거칠기·금속성 배열은 정확히 일치했다.
 
 | 시드 | D(Y) · 목표 +0.026743 | 법선 에너지 거리 ↓ | 평면 EMSS ↑ | 구 EMSS ↑ |
 | --- | ---: | ---: | ---: | ---: |

@@ -28,7 +28,7 @@ npm --prefix packages/editor run dev
 
 [편집기에서 열기](http://127.0.0.1:5743/?sample=materials) → `paint` 선택 → `gain`을 0.9에서 0.32로 변경 → 이전 판과 비교 → 사본 저장. 1.2를 입력하면 오류가 나고 게시된 화면은 유지된다. 위 CLI의 `--dry-run`은 파일을 갱신하지 않으므로 그 다음 굽기는 원본 기준이다. 일반 CLI는 API와 예제를 검색하고, 프로젝트 CLI는 [`materialResource`](../../../packages/cli/src/material.ts)에 허용한 제작 함수를 연결한다.
 
-[벽과 강판 원본](../../../examples/rendering/materials/peeling.source.json)은 같은 `spall@1`의 비율 출력을 콘크리트의 `expose@1`과 도장 강판의 `coat@1`에 각각 연결한다. 예제에서 **박리 · 강철과 콘크리트**을 선택한다. `concrete`의 `damage.amount`를 0으로 바꾸고 마감 목록에서 `steel`을 선택하면 강판의 값은 1이다. 각 호출 이름은 자신이 속한 마감 안에서만 유효하다.
+[벽과 강판 원본](../../../libraries/materials/peeling.source.json)은 같은 `spall@1`의 비율 출력을 콘크리트의 `expose@1`과 도장 강판의 `coat@1`에 각각 연결한다. 예제에서 **박리 · 강철과 콘크리트**을 선택한다. `concrete`의 `damage.amount`를 0으로 바꾸고 마감 목록에서 `steel`을 선택하면 강판의 값은 1이다. 각 호출 이름은 자신이 속한 마감 안에서만 유효하다.
 
 ## P0~P4 구현 위치
 
@@ -39,7 +39,7 @@ npm --prefix packages/editor run dev
 | P1 제작 | [공용 도구](../../../examples/rendering/materials/tool.ts) · [편집기](../../../packages/editor/src/material.tsx) · [배치와 정적 출력](../../../packages/rendering/src/features/material/exchange-static.ts) | 코드와 호출 선택, 인수 검사, JSON·YAML, 채널과 조명, 이전 판 복원, 모델의 배치별 마감과 재선택을 연결했다. [Graphics v2와 Modeling v4의 연결표](../graphics/v2/contract.ko.md)를 바탕으로 원본·선택·표시 판을 확인한다. PNG·EXR·KTX2, GLB의 명시적인 손실 승인, 제한된 MaterialX, WGSL·GLSL 출력을 제공한다. |
 | P2 구조와 평가 | [거리와 패턴](../../../packages/rendering/src/features/material/patterns.ts) · [격자 처리](../../../packages/rendering/src/features/material/runtime-raster.ts) · [비교와 탐색](../../../packages/rendering/src/features/material/research.ts) | 변환과 부호 거리, 이웃 폭과 반복 경계, 연결 성분, 최근접과 퇴적 순서를 다룬다. 구조 우선과 수치 우선에 같은 예산을 적용하고 누락된 측정은 승자로 선정하지 않는다. |
 | P3 실행 | [`planMaterial`](../../../packages/rendering/src/features/material/planning.ts) · [격자 계보](../../../packages/rendering/src/features/field/raster.ts) · [페이지 호스트](../../../packages/rendering/src/features/material/runtime-host.ts) | 직접·굽기·혼합 비용과 실측값을 구분한다. 혼합은 가장 바깥 `wet`의 건조한 밑면을 굽는다. CPU에서 만든 가상 페이지를 GPU 아틀라스에 올린 뒤 페이지 표를 게시한다. 전송 계보, 틱, 취소, 장치 세대와 예산을 검사한다. |
-| P4 상태와 광학 | [표면 상태](../../../packages/rendering/src/features/material/runtime-state.ts) · [광학](../../../packages/rendering/src/features/material/runtime-optics.ts) · [10개 재질군](../../../examples/rendering/materials/recipes.ts) | 침식·확산·유출입을 저장하고 복원한다. `opticalSurface`는 기존 표면에 연결한다. 다층 `materialOpticalPass`는 입사각·파장·바탕 반사율을 받는 독립 이미지 패스다. 콘크리트·벽돌·대리석·모래·연마 금속·녹·직물·나무·암석·숲 바닥은 수정 가능한 시작 예제다. |
+| P4 상태와 광학 | [표면 상태](../../../packages/rendering/src/features/material/runtime-state.ts) · [광학](../../../packages/rendering/src/features/material/runtime-optics.ts) · [10개 재질군](../../../libraries/materials/recipes.ts) | 침식·확산·유출입을 저장하고 복원한다. `opticalSurface`는 기존 표면에 연결한다. 다층 `materialOpticalPass`는 입사각·파장·바탕 반사율을 받는 독립 이미지 패스다. 콘크리트·벽돌·대리석·모래·연마 금속·녹·직물·나무·암석·숲 바닥은 수정 가능한 시작 예제다. |
 
 ## 콘크리트 실험
 

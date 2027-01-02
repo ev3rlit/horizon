@@ -8,7 +8,7 @@ import {
   type MaterialOccluder,
   type MaterialTile,
 } from '@everlight/rendering/material'
-import { catalogVariants, openCatalogEntry } from '../../../../../examples/rendering/materials/catalog'
+import { catalogVariants, openCatalogEntry } from '../../../../../libraries/materials/catalog'
 import { targets, extras } from '../design.mjs'
 import { writeFileSync } from 'node:fs'
 import { readCandidate, lines } from './reference.mjs'

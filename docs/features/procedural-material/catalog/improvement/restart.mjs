@@ -33,7 +33,7 @@ try {
     format: 'esm',
   })
   const catalogSources = Object.keys(metafile.inputs).filter((f) => f.includes('materials/catalog/'))
-  assert.deepEqual(catalogSources, ['examples/rendering/materials/catalog/installed.ts'])
+  assert.deepEqual(catalogSources, ['libraries/materials/catalog/installed.ts'])
   const imports = Object.values(metafile.outputs).flatMap((x) => x.imports.map((y) => y.path))
   for (const name of imports)
     assert.ok(

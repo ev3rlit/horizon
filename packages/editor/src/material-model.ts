@@ -843,7 +843,7 @@ export async function openMaterialPreview(model: ModelPreview, value: unknown) {
     candidate.strokes.set(part, strokes)
   }
   const sources: Slot[] = []
-  const { functions, functionPalette } = await import('../../../examples/rendering/materials/recipes')
+  const { functions, functionPalette } = await import('@everlight/materials/recipes')
   const { materialTool } = await import('../../../examples/rendering/materials/tool')
   for (const { file, path, inputs } of source.sources) {
     const graph = createMaterialGraph({ source: file, functions, palette: functionPalette })

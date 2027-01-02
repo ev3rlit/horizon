@@ -10,7 +10,7 @@ import {
   type MaterialGraphFile,
 } from '@everlight/rendering/material'
 import { materialTool } from '../tool'
-import { catalogEntries, catalogEntry, catalogHost, listCatalog, openCatalogEntry } from './index'
+import { catalogEntries, catalogEntry, catalogHost, listCatalog, openCatalogEntry } from '../../../../libraries/materials/catalog/index'
 
 test('revisioned pages cover each exact key once and reject a stale continuation', () => {
   const keys: string[] = []

@@ -70,7 +70,7 @@ Poly Haven에서 받은 1K JPEG와 `mapsynth ab --seed 7`을 사용했다. [대�
 
 | 쟁점 | 기존 경로에서 확인한 점 | 제안하는 확인 방법 |
 | --- | --- | --- |
-| 표면 원본 | [기존 콘크리트](../../../examples/rendering/materials/concrete.ts#L38-L70)는 기공과 균열을 바탕색·높이·차폐에 공유한다. 얼룩 규모 0.5 m, 입자 3 mm, 기공을 배치하는 셀 30 mm, 높이 범위 6 mm다. | 이 예제를 기준으로 마감과 박리, 노출된 골재와 오염을 따로 교체한다. 박리 마스크를 0으로 두면 노출 면적이 사라지고 다른 층의 배치는 고정돼야 한다. 완성 재질은 [기존 결정](../../records/history.ko.md#엔진과-예제의-경계)대로 예제에 둔다. |
+| 표면 원본 | [기존 콘크리트](../../../libraries/materials/concrete.ts#L38-L70)는 기공과 균열을 바탕색·높이·차폐에 공유한다. 얼룩 규모 0.5 m, 입자 3 mm, 기공을 배치하는 셀 30 mm, 높이 범위 6 mm다. | 이 예제를 기준으로 마감과 박리, 노출된 골재와 오염을 따로 교체한다. 박리 마스크를 0으로 두면 노출 면적이 사라지고 다른 층의 배치는 고정돼야 한다. 완성 재질은 [기존 결정](../../records/history.ko.md#엔진과-예제의-경계)대로 예제에 둔다. |
 | 색과 차폐 | MapSynth [암석](https://github.com/xirtus/Mapsynth/blob/2c8be180657b053fc8b63aac1c7341d3ec8683d2/src/rock.rs#L325-L329)·[지면](https://github.com/xirtus/Mapsynth/blob/2c8be180657b053fc8b63aac1c7341d3ec8683d2/src/ground.rs#L228-L232)·[수피](https://github.com/xirtus/Mapsynth/blob/2c8be180657b053fc8b63aac1c7341d3ec8683d2/src/bark.rs#L623-L651)는 높이에서 구한 AO를 바탕색에도 곱한다. | 재료 자체의 착색과 광학적 차폐를 분리한다. AO를 끄고 켤 때 바탕색 출력은 바뀌지 않아야 한다. 틈에 낀 오염은 별도 원인으로 남긴다. |
 | 높이의 단위와 방향 | [MapSynth 출력](https://github.com/xirtus/Mapsynth/blob/2c8be180657b053fc8b63aac1c7341d3ec8683d2/src/material.rs#L72-L97)은 미터 높이를 [타일별 최솟값과 최댓값](https://github.com/xirtus/Mapsynth/blob/2c8be180657b053fc8b63aac1c7341d3ec8683d2/src/field.rs#L96-L101)으로 정규화해 PNG에 쓴다. Everlight의 [표면 선언](../../../packages/rendering/src/features/material/surface.ts#L319-L370)은 상대 높이와 미터 깊이를 함께 받는다. | 공통 영점·높이 범위·좌표축·물리 폭을 기록한다. 경사면 한 장을 두 타일로 잘라 구워도 경계의 높이와 법선이 전체 굽기 결과와 일치해야 한다. |
 | 직접 평가와 베이킹 | [재질 슬롯](../../../packages/rendering/src/features/material/field.ts#L227-L230)은 스칼라를 [상수 필드](../../../packages/rendering/src/features/material/shaders/field.ts#L9-L22)로 읽어 기울기와 미세 경사 분산을 0으로 둔다. [최종 셰이딩](../../../packages/rendering/src/features/material/shaders/matter.ts#L168-L183)은 분산을 거칠기에 반영한다. | [표면 합성 중](../../../packages/rendering/src/features/material/shaders/matter.ts#L28-L42)에 높이를 추출한다. 법선 또는 복원한 경사를 한 번만 반영하고, 근거리 법선과 원거리 반사 폭을 직접 평가·굽기·혼합에서 각각 비교한다. |
@@ -80,7 +80,7 @@ Poly Haven에서 받은 1K JPEG와 `mapsynth ab --seed 7`을 사용했다. [대�
 
 ### 37~45장 · 생성 규칙과 보정값의 분리
 
-[역탐색](proposal.ko.md#42-inverse-procedural-material-generation)의 결과로 **어떤 함수를 합성했는지, 어떤 값만 조정했는지, 어떻게 평가했는지**를 각각 확인할 수 있게 한다. 먼저 기존 [암석](../../../examples/rendering/materials/rock.ts#L12-L64)과 콘크리트 예제에서 공통으로 쓸 수 있는 셀·균열·침전 마스크를 찾는다. 새 연산이 필요하면 기존 합성으로 실패한 입력부터 제시한다.
+[역탐색](proposal.ko.md#42-inverse-procedural-material-generation)의 결과로 **어떤 함수를 합성했는지, 어떤 값만 조정했는지, 어떻게 평가했는지**를 각각 확인할 수 있게 한다. 먼저 기존 [암석](../../../libraries/materials/rock.ts#L12-L64)과 콘크리트 예제에서 공통으로 쓸 수 있는 셀·균열·침전 마스크를 찾는다. 새 연산이 필요하면 기존 합성으로 실패한 입력부터 제시한다.
 
 - **함수와 매개변수**에는 원본 선언의 판본, 조정할 값의 경로·단위·범위와 고정할 값을 둔다. 색을 보정해도 골재 위치와 높이는 유지한다. 구조를 교체한 실험은 별도 후보로 추적한다.
 - **적합 기록**에는 참조 파일 식별값, 자른 영역·회전·물리 폭, 색 공간, 법선 축, 시드, 후보군, 목적함수 판본과 전후 지표를 둔다. 원본 배치를 보존하는 데이터는 따로 표시한다.

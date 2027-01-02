@@ -12,7 +12,7 @@ import {
   restoreMaterialGraph,
   type MaterialGraphFile,
 } from '@everlight/rendering/material'
-import { installedMaterials } from '../../../../../examples/rendering/materials/catalog/installed'
+import { installedMaterials } from '../../../../../libraries/materials/catalog/installed'
 
 const [action, library, from, to, revision] = process.argv.slice(2)
 assert.ok(['edit', 'open', 'check'].includes(action))

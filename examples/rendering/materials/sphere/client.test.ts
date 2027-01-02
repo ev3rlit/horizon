@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { openCatalogEntry } from '../catalog'
+import { openCatalogEntry } from '../../../../libraries/materials/catalog'
 import { baker, previewCache, resolutions } from './client'
 import { bakeSphereMaps, type SphereBakeRequest, type SphereBakeResult, type SphereMaps } from './bake'
 

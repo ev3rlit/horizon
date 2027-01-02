@@ -1,0 +1,28 @@
+{
+  "name": "@everlight/materials",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./catalog/index.ts",
+    "./installed": "./catalog/installed.ts",
+    "./recipes": "./recipes.ts",
+    "./all": "./all.ts",
+    "./concrete": "./concrete.ts",
+    "./gravel": "./gravel.ts",
+    "./metal": "./metal.ts",
+    "./moss": "./moss.ts",
+    "./paint": "./paint.ts",
+    "./rock": "./rock.ts",
+    "./sand": "./sand.ts",
+    "./subsurface": "./subsurface.ts",
+    "./reconstructions/*.json": "./reconstructions/*.json",
+    "./icelandic-lava/*.json": "./icelandic-lava/*.json",
+    "./moss-wall.source.json": "./moss-wall.source.json",
+    "./peeling.source.json": "./peeling.source.json"
+  },
+  "dependencies": {
+    "@everlight/rendering": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

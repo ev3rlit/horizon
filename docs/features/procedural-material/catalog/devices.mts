@@ -1,7 +1,7 @@
 /** Sweep actual device paths. One page per batch releases the entire render session. */
 import { fileURLToPath } from 'node:url'
 import { withGpuPage } from '../../../../packages/rendering/tools/gpu-page'
-import { catalogEntries } from '../../../../examples/rendering/materials/catalog/entries'
+import { catalogEntries } from '../../../../libraries/materials/catalog/entries'
 
 const resolveDir = fileURLToPath(new URL('../../../../packages/rendering/', import.meta.url))
 const contents = `

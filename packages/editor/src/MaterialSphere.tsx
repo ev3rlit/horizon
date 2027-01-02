@@ -34,7 +34,7 @@ import {
   catalogEntries,
   catalogVariants,
   openCatalogEntry,
-} from '../../../examples/rendering/materials/catalog'
+} from '@everlight/materials'
 import { specimen, type Values } from '../../../examples/rendering/materials/sphere/specimen'
 import {
   baker,
