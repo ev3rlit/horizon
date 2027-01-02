@@ -69,7 +69,7 @@ export const document = render.define(
     texture('image', { size: extent.output(), format: 'rgba8unorm' }),
     pass.image('glints', {
       cycle: 'survey',
-      reads: [read('facades')],
+      reads: [read('facades'), read('flags')],
       writes: [write('shine')],
       samplers: { glass },
       program: highlights,

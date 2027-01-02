@@ -4,6 +4,9 @@ import { createRecordingDevice } from '@everlight/rendering/device'
 import { createRenderer } from '@everlight/rendering/host'
 import { camera, district, distances, project, unproject, lane } from './district'
 import { world, document } from './scene'
+import { transmission } from './street'
+import { rooms } from './facade'
+import { type Pen } from './paint'
 import { signField } from './sign'
 
 test('fixed lens preserves the skyline and the bend between the near roofs', () => {
@@ -88,3 +91,30 @@ for (const compute of [true, false])
       device.dispose()
     }
   })
+
+test('air attenuates successively deeper districts, leaving the near roofs clear', () => {
+  assert.equal(transmission(890), 1)
+  const [near, middle, far] = [1070, 1520, 2490].map(transmission)
+  assert.ok(1 > near && near > middle && middle > far && far > 0)
+})
+test('office layout is stable for a given bay and changes between floors and sides', () => {
+  const office = district.find((b) => b.id === 'B7')!
+  function strokes(floor: number, bay: number, side = false) {
+    const ink: unknown[] = []
+    const pen = {
+      globalAlpha: 1,
+      fillStyle: '',
+      fillRect(...args: number[]) {
+        ink.push([this.fillStyle, this.globalAlpha, ...args])
+      },
+    }
+    rooms(office, side)(floor)(pen as unknown as Pen, bay, 0, 0, 6, 8, true, 0.8)
+    assert.equal(pen.globalAlpha, 1)
+    return ink
+  }
+  const original = strokes(3, 4)
+  assert.notDeepEqual(strokes(3, 5), original)
+  assert.notDeepEqual(strokes(4, 4), original)
+  assert.notDeepEqual(strokes(3, 4, true), original)
+  assert.deepEqual(strokes(3, 4), original)
+})

@@ -83,9 +83,9 @@ export function beacon({ light, mask }: Plates, x: number, y: number, r: number)
 export function hills(plates: Plates) {
   const { light: p } = plates,
     rand = random(7843)
-  rect(p, -50, 0, 1740, 520, fade(p, [0, 0], [0, 360], '#0a1322', '#101f33', '#24374d'))
+  rect(p, -50, 0, 1740, 520, fade(p, [0, 0], [0, 360], '#0d1625', '#111e32', '#1f2c40'))
   for (let i = 0; i < 80; i++)
-    halo(p, rand() * 1700 - 40, 115 + 170 * rand(), 48 + rand() * 195, '#384e6a', rand() * 0.044)
+    halo(p, rand() * 1700 - 40, 115 + 170 * rand(), 48 + rand() * 195, '#384e6a', rand() * 0.022)
   function ridge(points: Point[], top: string, foot: string, spread: number) {
     const path: Point[] = []
     for (let i = 1; i < points.length; i++) {
@@ -140,8 +140,8 @@ export function hills(plates: Plates) {
       [1598, 126],
       [1710, 138],
     ],
-    '#0c1626',
-    '#18273e',
+    '#0e192b',
+    '#182238',
     0.036,
   )
   ridge(
@@ -163,8 +163,8 @@ export function hills(plates: Plates) {
       [1602, 197],
       [1700, 207],
     ],
-    '#0a1526',
-    '#1a2b40',
+    '#0e1829',
+    '#152034',
     0.038,
   )
   ridge(
@@ -184,8 +184,8 @@ export function hills(plates: Plates) {
       [1543, 242],
       [1710, 206],
     ],
-    '#0d192b',
-    '#152236',
+    '#0d1627',
+    '#111c30',
     0.042,
   )
   // Independently surveyed ribbons of lamps on the hillsides.
@@ -275,26 +275,27 @@ export function hills(plates: Plates) {
     for (let j = 1; j < chain.length; j++) {
       const [x, y] = chain[j - 1],
         [u, v] = chain[j]
-      for (let a = rand() * 0.25; a < 1; a += (0.9 + rand() * 10) / Math.hypot(x - u, y - v)) {
+      for (let a = rand() * 0.25; a < 1; a += (0.78 + rand() * 7.6) / Math.hypot(x - u, y - v)) {
         const sx = x + a * (u - x),
           sy = y + a * (v - y) + (rand() - 0.5) * 4
-        const r = 0.52 + rand() ** 2 * 1.6
-        const tint = rand() < 0.24 ? '#ffba87' : '#c3deff'
+        const r = 0.68 + rand() ** 2 * 1.59
+        const tint = rand() < 0.32 ? '#ffc498' : '#d1ebff'
         if (r > 1.45) star(p, sx, sy, r, tint)
         else rect(p, sx, sy, r * 1.3, r, tint)
         if (rand() < 0.38) rect(p, sx + 3, sy + 0.7, 0.72, 0.8, '#e0f5ff')
       }
     }
-  for (let i = 0; i < 380; i++) {
+  for (let i = 0; i < 370; i++) {
     const cx = rand() * 1712 - 39,
-      cy = 233 + rand() * 119 + Math.sin(cx * 0.015) * 13
+      cy = 243 + rand() * 106 + Math.sin(cx * 0.015) * 17
+    if (cy < 283 && ((cx > 269 && cx < 727) || cx > 1480)) continue
     const n = 3 + rand() * 16
     for (let j = 0; j < n; j++) {
       const x = cx + rand() * 26,
         y = cy + rand() * 10
       const r = 0.42 + rand() ** 3 * 2.65
-      const col = rand() < 0.25 ? '#ffcb94' : '#b9dbfa'
-      if (r > 2.5) star(p, x, y, r * 0.61, col)
+      const col = rand() < 0.35 ? '#ffcb94' : '#b9dbfa'
+      if (r > 2.5) star(p, x, y, r * 0.71, col)
       else rect(p, x, y, r * 1.2, r * 0.7, col + '99')
     }
   }
@@ -307,6 +308,7 @@ export function hills(plates: Plates) {
     [1194, 46, 56],
   ]) {
     const span = base - top
+    p.globalAlpha = x === 1102 ? 0.94 : 0.36
     for (const dir of [-1, 1]) {
       line(p, [x, top], [x + dir * span * 0.053, base], '#52627a', 0.7)
       for (let i = 1; i < 6; i++)
@@ -318,6 +320,8 @@ export function hills(plates: Plates) {
           0.67,
         )
     }
-    for (let i = 0; i < span; i += 16) beacon(plates, x, top + i, i === 0 ? 1.65 : 2.05)
+    for (let i = 0; i < span; i += 16)
+      beacon(plates, x, top + i, x === 1102 ? (i === 0 ? 1.3 : 1.84) : 0.72)
+    p.globalAlpha = 1
   }
 }

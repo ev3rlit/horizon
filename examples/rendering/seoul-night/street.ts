@@ -54,7 +54,7 @@ function avenue(plates: Plates) {
   const rand = random(84896)
   const side = (x: number) => Array.from({ length: 200 }, (_, i) => lane((i * lengthM) / 199, x))
   const path = [...side(-14.2), ...side(14.2).reverse()]
-  poly(p, path, fade(p, [0, 474], [0, 718], '#695957', '#505566', '#455068'))
+  poly(p, path, fade(p, [0, 474], [0, 718], '#70584f', '#6a5553', '#68545b'))
   poly(m, path, '#00ff00')
   for (const offset of [-10, -7, -4, -1, 1, 4, 7, 10]) {
     for (let k = 0; k < lengthM; k += 10) {
@@ -69,14 +69,14 @@ function avenue(plates: Plates) {
   for (const dir of [-1, 1]) {
     for (let k = 0; k < lengthM; k += 5 + rand() * 19) {
       const [x, y] = lane(k, dir * 13.6, 2.4)
-      grove(plates, x, y, rand() * 7 + 5, rand, true)
+      grove(plates, x, y, rand() * 8 + 5, rand, true)
     }
     for (let k = 12; k < lengthM; k += 37) {
       const [x, y] = lane(k, dir * 11, 6.4)
       line(p, [x, y], lane(k, dir * 11), '#bdcbe6', 0.65)
       const tint = rand() < 0.68 ? '#ffe498' : '#c5e9ff'
       star(p, x, y, rand() * 2 + 2, tint, k % 3 === 0)
-      halo(p, x, y + 9, 21, tint, 0.34)
+      halo(p, x, y + 9, 23, tint, 0.39)
     }
   }
 }
@@ -130,6 +130,30 @@ function court(city: Plates, x: number, y: number, w: number, tint: string) {
   }
   for (let i = 0; i < w; i += 9 + r() * 11) grove(city, left + i, y + 39 + r() * 8, r() * 10 + 4, r)
 }
+// Optical depth applies only to layers behind the current street. In this
+// locked view the valley scatters more light than the clear air above it.
+export function transmission(distanceM: number) {
+  return Math.exp(-Math.max(0, distanceM - 970) * 0.00019)
+}
+function aerial(p: Plates['light'], from: number, to: number) {
+  const opacity = 1 - transmission(from) / transmission(to)
+  rect(
+    p,
+    -40,
+    203,
+    1714,
+    759,
+    fade(
+      p,
+      [0, 203],
+      [0, 738],
+      rgb(20, 30, 47, 0),
+      rgb(24, 38, 56, opacity * 0.71),
+      rgb(38, 61, 84, opacity),
+      rgb(65, 89, 111, opacity),
+    ),
+  )
+}
 export function skyline() {
   const city = plates(2),
     p = city.light,
@@ -167,7 +191,12 @@ export function skyline() {
   const all = [...district, ...neighbors].sort((a, b) => b.d - a.d)
   let street = false,
     nextCourt = 0
+  let previous = all[0].d
   for (const b of all) {
+    if ((previous - b.d > 125 || b.d < 970) && previous > 970) {
+      aerial(p, previous, Math.max(970, b.d))
+      previous = b.d
+    }
     if (!street && b.d < 2250) {
       avenue(city)
       street = true
@@ -187,21 +216,21 @@ export function skyline() {
     [38, 621, 134, '#9bb9ff', 0.65],
     [192, 425, 151, '#68adff', 0.12],
     [360, 502, 140, '#9aa2fb', 0.13],
-    [477, 780, 102, '#90caff', 0.45],
-    [496, 869, 83, '#82bdff', 0.44],
-    [577, 738, 66, '#9ecbff', 0.43],
+    [477, 780, 102, '#90caff', 0.29],
+    [496, 869, 65, '#82bdff', 0.26],
+    [577, 738, 60, '#9ecbff', 0.22],
     [693, 720, 84, '#9ecbff', 0.41],
     [619, 537, 147, '#789df0', 0.2],
     [722, 573, 106, '#7acaf6', 0.12],
     [975, 651, 82, '#98ccff', 0.33],
-    [1052, 859, 74, '#82bbff', 0.33],
-    [1349, 571, 73, '#ffd194', 0.24],
-    [1298, 652, 90, '#ffa663', 0.25],
+    [1052, 859, 55, '#82bbff', 0.28],
+    [1349, 571, 89, '#e6b259', 0.29],
+    [1298, 652, 114, '#f8833a', 0.39],
     [1546, 873, 104, '#ffac57', 0.29],
     [1612, 776, 83, '#8ab2ff', 0.22],
     [108, 725, 65, '#f28a73', 0.23],
-    [455, 832, 121, '#a9ddff', 0.87],
-    [591, 872, 84, '#76b6ff', 0.46],
+    [455, 832, 88, '#a9ddff', 0.66],
+    [591, 872, 56, '#76b6ff', 0.29],
     [516, 567, 102, '#7cb3ff', 0.82],
     [623, 457, 67, '#506bff', 0.48],
     [382, 561, 79, '#a3abff', 0.37],
@@ -215,6 +244,47 @@ export function skyline() {
     [844, 841, 92, '#5c93ff', 0.26],
   ] as const)
     halo(p, x, y, r, col, power)
+  for (const [x, y, r] of [
+    [718, 695, 48],
+    [1123, 718, 58],
+    [1461, 853, 74],
+    [1563, 918, 75],
+    [316, 912, 37],
+    [493, 915, 50],
+    [1089, 904, 55],
+    [918, 932, 36],
+    [131, 861, 70],
+    [386, 427, 30],
+  ]) {
+    const warm = x > 1080
+    halo(p, x, y, r, warm ? '#f8a660' : '#abd5ff', 0.32)
+    for (let i = 0; i < 24; i++) {
+      const u = x + (rand() - 0.5) * r,
+        v = y + (rand() - 0.5) * r * 0.5
+      if (rand() < 0.6)
+        star(p, u, v, rand() * 2.3 + 0.46, rand() < 0.14 ? '#ff4629' : warm ? '#ffdb9c' : '#c4edff')
+    }
+  }
+  for (const [x, y] of [
+    [162, 906],
+    [294, 908],
+    [370, 917],
+    [509, 922],
+    [627, 931],
+    [888, 928],
+    [1087, 906],
+    [1154, 932],
+    [1252, 930],
+    [1469, 916],
+    [1523, 933],
+  ]) {
+    halo(p, x, y, 48, '#ffca87', 0.3)
+    for (let i = 0; i < 22; i++) {
+      const u = x + rand() * 46 - 23,
+        v = y + rand() * 12 - 6
+      rect(p, u, v, rand() * 3.7, rand() * 2.3, rand() < 0.5 ? '#cfebff' : '#ffa75e')
+    }
+  }
   star(p, 964, 459, 9, '#b7dcff', true)
   return city
 }
@@ -246,16 +316,16 @@ export function traffic() {
         const t = start + seconds * speed
         const d = t - Math.floor(t / lengthM) * lengthM
         const [u, v] = lane(d, offset, 0.64)
-        const tint = speed > 0 ? '#ff3741' : '#bedfff'
+        const tint = speed > 0 ? '#ff1c2a' : '#cce5ff'
         const r = (2255 - d * 0.76) / 1060
         const lamp = gain * Math.min(1, d / 22, (lengthM - d) / 24)
-        const [a, b] = lane(Math.max(0, d - speed * 0.4), offset, 0.64)
+        const [a, b] = lane(Math.max(0, d - speed * (speed > 0 ? 0.91 : 0.46)), offset, 0.64)
         if (bus) {
           const [l, k] = lane(d - speed, offset, 2.8)
           line(p, [l, k], [u, v], speed < 0 ? '#77b9fc' : '#ff918b', r * 3.4)
         }
-        line(p, [u, v], [a, b], speed > 0 ? '#ff484594' : '#c4edff88', r * 1.53)
-        halo(p, u, v, 4.5 * r, tint, lamp * 0.57)
+        line(p, [u, v], [a, b], speed > 0 ? '#ff2527cd' : '#bad5ff65', r * 1.26)
+        halo(p, u, v, 4.5 * r, tint, lamp * (speed > 0 ? 0.63 : 0.4))
         for (const dx of [-1, 1]) {
           const [sx, sy] = lane(d, offset + dx * 0.69, 0.64)
           rect(p, sx - r * 0.69, sy - r * 0.58, r * 1.38, r * 1.16, speed > 0 ? '#ff9286' : '#fff')

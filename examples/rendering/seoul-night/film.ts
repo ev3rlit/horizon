@@ -9,7 +9,9 @@ fn kernel(id:vec3u)->Out{
   for(var x=0;x<4;x++){
    let p=uv+(vec2f(f32(x),f32(y))-1.5)/vec2f(1712.,962.);
    let a=textureSampleLevel(facades,glass,p,0.).rgb;
-   sum+=a*smoothstep(.41,.91,max(a.g,max(a.r,a.b)));
+   let window=textureSampleLevel(flags,glass,p,0.).r;
+   let energy=max(max(a.r,a.b),a.g);
+   sum+=a*(smoothstep(.51,.97,energy)+.48*smoothstep(.15,.52,window)*smoothstep(.21,.64,energy));
   }
  }
  return Out(vec4f(sum*.0625,1.));
@@ -28,21 +30,30 @@ fn kernel(id:vec3u)->Out{
  let size=vec2f(1712.,962.);
  let p=uv*size-vec2f(39.,0.);
  let t=u.clock.x;
- let delta=vec2f(.35)/size;
+ let delta=vec2f(.34)/size;
  let d=delta*vec2f(-1.,1.);
  let c0=textureSampleLevel(facades,glass,uv-delta,0.).rgb;
  let c1=textureSampleLevel(facades,glass,uv+delta,0.).rgb;
  let c2=textureSampleLevel(facades,glass,uv-d,0.).rgb;
  let c3=textureSampleLevel(facades,glass,uv+d,0.).rgb;
  var c=(c0+c1+c2+c3)*.25;
+ // A small radial shift at the edges of the lens softens high-contrast
+ // vertical mullions without blurring the whole frame.
+ let fringe=(uv-.5)*.64/size;
+ c.r=mix(c.r,textureSampleLevel(facades,glass,uv+fringe,0.).r,.32);
+ c.b=mix(c.b,textureSampleLevel(facades,glass,uv-fringe,0.).b,.32);
  let m=textureSampleLevel(flags,glass,uv,0.).rgb;
  let zone=textureLoad(flags,vec2i(uv*size*2.),0).r;
- let phase=fract(zone+t*.012);
+ let lamp=smoothstep(.035,.42,m.r);
+ let phase=fract((zone-.5647)*2.44+t*.012);
  let office=smoothstep(.008,.024,phase)*(1.-smoothstep(.12,.135,phase));
- c*=1.-.59*office*step(.04,zone);
+ let dimmer=office*step(.56,zone);
+ // Exposed ceiling fixtures have headroom above the diffuse cladding.
+ c*=1.+lamp*.48;
+ c*=1.-.68*dimmer;
  let signal=min(m.g,m.b);
  let blue=vec3f(.12,.36,1.);
- c+=vec3f(.26,.69,1.65)*signal*u.clock.y;
+ c+=vec3f(.23,.72,1.78)*signal*u.clock.y;
  let sill=(p-vec2f(1161.,511.))/vec2f(16.,5.);
  c+=blue*exp(-dot(sill,sill))*.42*u.clock.z;
 
@@ -60,22 +71,27 @@ fn kernel(id:vec3u)->Out{
  let road=(p-vec2f(1216.,456.))/vec2f(208.,272.);
  if(all(road>vec2f(0.))&&all(road<vec2f(1.))){
    let cars=textureSampleLevel(flow,glass,road,0.).rgb;
-   c+=cars*max(m.g-m.b,0.)*1.06;
+   c+=cars*max(m.g-m.b,0.)*.90;
  }
- let near=vec2f(3.,0.)/size;
- let high=vec2f(0.,3.)/size;
- let far=vec2f(11.,11.)/size;
- let other=far*vec2f(-1.,1.);
- let bloom=.26*glow(uv)+.085*(glow(uv+near)+glow(uv-near)+glow(uv+high)+glow(uv-high))+
- .04*(glow(uv+far)+glow(uv-far)+glow(uv+other)+glow(uv-other));
- // Small, intense lamps scatter. Large bright surfaces retain their texture.
- let scatter=1.-.85*smoothstep(.18,.48,dot(bloom,vec3f(.27,.58,.15)));
- c+=bloom*vec3f(.70,.89,1.09)*scatter;
+ // Narrow lens diffusion, a short horizontal glint, and a weaker
+ // long tail. Keep the direct response and scattered light distinct.
+ let h=vec2f(2.5,0.)/size;
+ let v=vec2f(0.,2.5)/size;
+ let a=h+v;
+ let b=h-v;
+ let core=glow(uv);
+ let shoulder=glow(uv+h)+glow(uv-h)+glow(uv+v)+glow(uv-v);
+ let wing=glow(uv+3.*a)+glow(uv-3.*a)+glow(uv+3.*b)+glow(uv-3.*b);
+ let ray=glow(uv+4.*h)+glow(uv-4.*h);
+ let bloom=.26*core+.068*shoulder+.038*wing+.044*ray;
+ let scatter=1.-.8*smoothstep(.13,.53,dot(bloom,vec3f(.25,.64,.11)));
+ c+=bloom*vec3f(.83,.98,1.09)*scatter*(1.-.59*dimmer);
  let edge=uv-.5;
- c=(c-.063)*1.064+.061;
- c=min(c,vec3f(.79))+.21*(1.-exp(-max(c-.79,vec3f(0.))*5.7));
- c*=1.-.19*dot(edge,edge);
- let grain=(noise(vec2f(id.xy))-.5)*(.024+.037*smoothstep(.09,.39,c.g));
+ c=(c-.087)*1.092+.082;
+ c=min(c,vec3f(.81))+.22*(1.-exp(-max(c-.81,vec3f(0.))*6.4));
+ c*=1.-.12*dot(edge,edge);
+ c+=vec3f(.009,.002,.001)*(1.-smoothstep(170.,335.,p.y));
+ let grain=(noise(vec2f(id.xy))-.5)*(.011+.029*smoothstep(.09,.39,c.g));
  return Out(vec4f(c+grain,1.));
 }
 `
