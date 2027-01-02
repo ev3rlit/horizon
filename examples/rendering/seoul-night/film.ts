@@ -18,13 +18,8 @@ fn kernel(id:vec3u)->Out{
 }
 `
 
-export const film = wgsl`
+export const expose = wgsl`
 fn glow(p:vec2f)->vec3f { return textureSampleLevel(shine,glass,p,0.).rgb; }
-fn noise(p:vec2f)->f32{
- var a=fract(p.xyx*vec3f(.1031,.103,.0973));
- a+=vec3f(dot(a,a.yzx+33.33));
- return fract((a.x+a.y)*a.z);
-}
 fn kernel(id:vec3u)->Out{
  let uv=(vec2f(id.xy)+.5)/view.outputSize;
  let size=vec2f(1712.,962.);
@@ -71,7 +66,8 @@ fn kernel(id:vec3u)->Out{
  let road=(p-vec2f(1216.,456.))/vec2f(208.,272.);
  if(all(road>vec2f(0.))&&all(road<vec2f(1.))){
    let cars=textureSampleLevel(flow,glass,road,0.).rgb;
-   c+=cars*max(m.g-m.b,0.)*.90;
+   c*=1.-.55*max(m.g-m.b,0.)*smoothstep(.16,.8,cars.r);
+   c+=cars*max(m.g-m.b,0.)*vec3f(1.52,1.,1.39);
  }
  // Narrow lens diffusion, a short horizontal glint, and a weaker
  // long tail. Keep the direct response and scattered light distinct.
@@ -86,12 +82,65 @@ fn kernel(id:vec3u)->Out{
  let bloom=.26*core+.068*shoulder+.038*wing+.044*ray;
  let scatter=1.-.8*smoothstep(.13,.53,dot(bloom,vec3f(.25,.64,.11)));
  c+=bloom*vec3f(.83,.98,1.09)*scatter*(1.-.59*dimmer);
+ // Relative linear exposure. The painted plate is display-referred and has
+ // no absolute calibration. Keep bright fixtures unclipped through diffusion.
+ let linear=c*c;
+ let energy=max(max(c.r,c.g),c.b);
+ let shineWeight=smoothstep(.69,1.44,energy);
+ return Out(vec4f(linear,1.),vec4f(linear*shineWeight*shineWeight,1.));
+}
+`
+// Exposure, diffused highlight gain, colour separation, indigo tint.
+export const looks = {
+  midnight: { label: '미드나이트', grade: [0.65, 0.193, 0.91, 0.29] },
+  dream: { label: '잔광', grade: [0.71, 0.47, 0.52, 0.74] },
+  pop: { label: '시티팝', grade: [0.68, 0.22, 1.31, 1.18] },
+  neutral: { label: '기본', grade: [1, 0, 0, 0] },
+}
+export type Look = keyof typeof looks
+export const film = wgsl`
+fn noise(p:vec2f)->f32{
+ var a=fract(p.xyx*vec3f(.1031,.103,.0973));
+ a+=vec3f(dot(a,a.yzx+33.33));
+ return fract((a.x+a.y)*a.z);
+}
+fn kernel(id:vec3u)->Out{
+ let uv=(vec2f(id.xy)+.5)/view.outputSize;
  let edge=uv-.5;
- c=(c-.087)*1.092+.082;
- c=min(c,vec3f(.81))+.22*(1.-exp(-max(c-.81,vec3f(0.))*6.4));
- c*=1.-.12*dot(edge,edge);
- c+=vec3f(.009,.002,.001)*(1.-smoothstep(170.,335.,p.y));
- let grain=(noise(vec2f(id.xy))-.5)*(.011+.029*smoothstep(.09,.39,c.g));
+ let vignette=dot(edge,edge);
+ let raw=textureLoad(negative,vec2i(id.xy),0).rgb;
+ let halo=textureLoad(diffusion,vec2i(id.xy),0).rgb;
+ var c=sqrt(raw);
+ if(u.stock.y==0.){
+   c=(c-.087)*1.092+.082;
+   c=min(c,vec3f(.81))+.22*(1.-exp(-max(c-.81,vec3f(0.))*6.4));
+   c*=1.-.12*vignette;
+   c+=vec3f(.009,.002,.001)*(1.-smoothstep(170.,335.,uv.y*962.));
+ }else{
+   let amount=u.stock.z;
+   let indigo=u.stock.w;
+   let warm=smoothstep(.006,.19,c.r-c.b);
+   let cool=smoothstep(.015,.29,c.b-c.r);
+   let lamps=smoothstep(.17,.9,max(c.r,c.b));
+   let gold=vec3f(1.48,.79,.39);
+   let ice=vec3f(.42,1.16,1.34);
+   let tint=mix(vec3f(.98,.85,1.04),gold,warm);
+   let pigment=mix(tint,ice,cool);
+   let shade=vec3f(.35,.7,1.06);
+   let peak=smoothstep(.64,1.36,max(max(c.r,c.b),c.g));
+   let light=raw*(.91+1.69*peak*peak)*mix(vec3f(1.),mix(shade,pigment,lamps),amount);
+   let air=halo*vec3f(.58,1.,1.53);
+   let x=max(vec3f(0.),light+air*u.stock.y);
+   let density=u.stock.x*(1.-.74*vignette)*(1.-.36*smoothstep(.68,1.,uv.y));
+   let e=x*density;
+   // Shoulder before display encoding. Bright windows retain their hue until
+   // the very top of the response, where the individual channels converge.
+   c=sqrt((e*(1.67*e+.34))/(e*(1.65*e+1.)+.53));
+   let shadow=1.-smoothstep(.04,.34,c.g);
+   c+=vec3f(.009,.014,.035)*shadow;
+   c+=vec3f(.061,-.016,.069)*indigo*smoothstep(.065,.42,c.b)*shadow;
+ }
+ let grain=(noise(vec2f(id.xy))-.5)*(.008+.018*smoothstep(.09,.39,c.g));
  return Out(vec4f(c+grain,1.));
 }
 `

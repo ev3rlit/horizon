@@ -20,7 +20,8 @@ import { camera } from './district'
 import { width, height, pixels } from './paint'
 import { skyline, traffic, patch } from './street'
 import { signField } from './sign'
-import { film, highlights } from './film'
+import { bloom } from '@everlight/rendering/features'
+import { expose, film, highlights, looks, type Look } from './film'
 
 export const world: RenderWorld = {
   id: 'Seoul',
@@ -66,6 +67,12 @@ export const document = render.define(
       format: 'rgba8unorm',
       lifetime: lifetime.external(),
     }),
+    texture('negative', { size: extent.output(), format: 'rgba16float' }),
+    texture('scene.resolved', {
+      size: extent.output(),
+      format: 'rgba16float',
+      stages: ['resolve', 'motionBlur', 'bloom'],
+    }),
     texture('image', { size: extent.output(), format: 'rgba8unorm' }),
     pass.image('glints', {
       cycle: 'survey',
@@ -77,8 +84,19 @@ export const document = render.define(
     pass.image('develop', {
       reads: [read('facades'), read('flags'), read('flow'), read('shine')],
       uniforms: { clock: vec4f(input('seoul.clock')) },
-      writes: [write('image')],
+      writes: [write('negative'), write('scene.resolved', { as: 'highlights', stage: 'resolve' })],
       samplers: { glass },
+      program: expose,
+    }),
+  ),
+  bloom({ intensity: 1, spread: 0.79, levels: 6, steady: false }),
+  feature(
+    'print',
+    { category: 'post', description: 'Night stock, light diffusion and highlight roll-off.' },
+    pass.image('printFilm', {
+      reads: [read('negative'), read('scene.resolved', { as: 'diffusion', stage: 'bloom' })],
+      uniforms: { stock: vec4f(input('seoul.stock')) },
+      writes: [write('image')],
       program: film,
     }),
     pass.present('display', { from: 'image' }),
@@ -88,6 +106,7 @@ export const document = render.define(
 export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') {
   const sign = signField(),
     cars = traffic()
+  let stock: Look = 'midnight'
   let clock = [0, 0, 0, 0]
   const module: HostModule = {
     id: 'seoul',
@@ -105,7 +124,7 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
           cars(clock[0]),
         ),
     },
-    inputs: { 'seoul.clock': () => clock },
+    inputs: { 'seoul.clock': () => clock, 'seoul.stock': () => looks[stock].grade },
   }
   const device =
     api === 'webgpu' ? await createWebGPUDevice({ canvas }) : await createWebGL2Device({ canvas })
@@ -128,7 +147,8 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
     })
     return {
       dispose,
-      draw(time: number, delta: number, lit: boolean) {
+      draw(time: number, delta: number, lit: boolean, look: Look = 'midnight') {
+        stock = look
         const { source, spill } = sign(time, lit)
         clock = [time, source, spill, 0]
         view.render({ time, delta, cut: delta === 0 })

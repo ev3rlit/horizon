@@ -1,3 +1,4 @@
+import { masses } from './architecture'
 import { district, lane, lengthM, random } from './district'
 import {
   type Plates,
@@ -188,7 +189,7 @@ export function skyline() {
       star(p, u, v, rand() * 3.8, rand() < 0.85 ? col : '#ff6153')
     }
   }
-  const all = [...district, ...neighbors].sort((a, b) => b.d - a.d)
+  const all = [...district, ...neighbors].flatMap(masses).sort((a, b) => b.d - a.d)
   let street = false,
     nextCourt = 0
   let previous = all[0].d

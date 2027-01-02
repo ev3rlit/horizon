@@ -7,6 +7,9 @@ import { world, document } from './scene'
 import { transmission } from './street'
 import { rooms } from './facade'
 import { type Pen } from './paint'
+import { masses, openings, elevation } from './architecture'
+import { neighbors } from './blocks'
+import { looks } from './film'
 import { signField } from './sign'
 
 test('fixed lens preserves the skyline and the bend between the near roofs', () => {
@@ -57,7 +60,7 @@ for (const compute of [true, false])
       modules: [
         {
           id: 'seoul',
-          inputs: { 'seoul.clock': () => [1, 1, 1, 0] },
+          inputs: { 'seoul.stock': () => looks.midnight.grade, 'seoul.clock': () => [1, 1, 1, 0] },
           operations: {
             'seoul.seed': () => {
               baked++
@@ -82,7 +85,8 @@ for (const compute of [true, false])
           .passes.filter((p) => p.state === 'ran')
           .map((p) => p.pass)
         assert.equal(passes.includes('glints'), time === 0)
-        for (const id of ['commute', 'develop', 'display']) assert.ok(passes.includes(id), id)
+        for (const id of ['commute', 'develop', 'bloom.apply', 'printFilm', 'display'])
+          assert.ok(passes.includes(id), id)
       }
       assert.equal(baked, 1)
       assert.equal(flow, 3)
@@ -117,4 +121,37 @@ test('office layout is stable for a given bay and changes between floors and sid
   assert.notDeepEqual(strokes(4, 4), original)
   assert.notDeepEqual(strokes(3, 4, true), original)
   assert.deepEqual(strokes(3, 4), original)
+})
+
+test('stepped silhouettes keep a unique shaft and stay inside the original lot', () => {
+  const sites = [...district, ...neighbors]
+  const parts = sites.flatMap(masses)
+  assert.equal(new Set(parts.map((part) => part.id)).size, parts.length)
+  assert.ok(parts.length > sites.length)
+  assert.equal(new Set(sites.map((b) => elevation(b).finish)).size, 8)
+  for (const site of sites) {
+    const volumes = masses(site)
+    assert.deepEqual(masses(site), volumes)
+    assert.equal(volumes.find((v) => v.id === site.id)?.height, site.height)
+    for (const v of volumes) {
+      assert.ok(v.height > 0 && v.height <= site.height && v.depth > 0 && v.width > 0)
+      assert.ok(Math.abs(site.x - v.x) + v.width / 2 <= site.width / 2 + 1e-8)
+      assert.ok(v.d >= site.d && v.d + v.depth <= site.d + site.depth + 1e-8)
+    }
+  }
+})
+test('room modules fill the wall including piers and preserve the B7 grid', () => {
+  const rhythms = new Set([...district, ...neighbors].map((b) => elevation(b).rhythm))
+  assert.equal(rhythms.size, 7)
+  for (const r of rhythms)
+    for (const story of [0, 2]) {
+      const row = openings(r, 19, 116, story)
+      assert.ok(row.every((o) => o.width > o.pier && o.pier >= 0))
+      assert.ok(Math.abs(row.reduce((sum, o) => sum + o.width, 0) - 116) < 1e-8)
+      assert.equal(row.length, r === 'gallery' && story === 2 ? 18 : 19)
+    }
+  const b = district.find((b) => b.id === 'B7')!
+  assert.deepEqual(masses(b), [b])
+  assert.equal(elevation(b).rhythm, 'grid')
+  assert.equal(b.bays, 19)
 })

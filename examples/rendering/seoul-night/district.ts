@@ -25,6 +25,7 @@ export function unproject(u: number, v: number, d: number): Point {
 }
 export type Block = {
   id: string
+  lot?: string
   x: number
   d: number
   width: number

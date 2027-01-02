@@ -1,3 +1,4 @@
+import { elevation, openings } from './architecture'
 import { cladding, rooms, roofPlant } from './facade'
 import { type Block, unproject, key, random, project, type Point } from './district'
 import { type Plates, rect, poly, line, fade, rgb, halo, beacon } from './paint'
@@ -160,40 +161,49 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
   const { step: s, style: k, id } = b
   const rand = random(key(id) + (side ? 123 : 0))
   const interior = rooms(b, side)
+  const { rhythm, finish } = elevation(b)
+  const core = k === 'core'
   const near = b.d < 1300
   const lattice = k === 'lattice'
-  const stone = [
-    'white',
-    'masonry',
-    'tower',
-    'tile',
-    'hotel',
-    'brick',
-    'blank',
-    'lamp',
-    'fins',
-    'ruby',
-    'frame',
-    'stone',
-    'ivory',
-  ].includes(k)
+  const stone =
+    core ||
+    [
+      'white',
+      'masonry',
+      'tower',
+      'tile',
+      'hotel',
+      'brick',
+      'blank',
+      'lamp',
+      'fins',
+      'ruby',
+      'frame',
+      'stone',
+      'ivory',
+    ].includes(k)
   const thick = k === 'stone' || k === 'frame'
   const black = k === 'black'
-  const dense = k === 'ribbon' || k === 'ice' || k === 'neon'
+  const dense = k === 'base' || k === 'ribbon' || k === 'ice' || k === 'neon'
   const glass = k === 'glass' || k === 'ribs'
-  const edge = side
-    ? 0
-    : id === 'B3'
-      ? w * 0.13
-      : thick
-        ? w * 0.17
-        : k === 'ivory'
-          ? 7
-          : k === 'tower'
-            ? 5
-            : stone
-              ? w * 0.05
-              : 2
+  const edge = Math.min(
+    w * 0.24,
+    core
+      ? w * 0.23
+      : side
+        ? 0
+        : id === 'B3'
+          ? w * 0.13
+          : thick
+            ? w * 0.17
+            : k === 'ivory'
+              ? 7
+              : k === 'tower'
+                ? 5
+                : stone
+                  ? w * 0.05
+                  : 2,
+  )
   const cap = side
     ? 7
     : id === 'B1'
@@ -205,28 +215,30 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
           : k === 'hotel'
             ? 25
             : s * 0.86 + rand() * 5
-  const n = side ? Math.max(3, Math.round(w / 3)) : b.bays
-  const bay = (w - edge * 2) / n
+  const n = core ? 1 : side ? Math.max(2, Math.round(w / 3.4)) : b.bays
+  const span = Math.max(1, w - 2 * edge)
   const floors = Math.floor((h - cap) / s)
-  const v = black
-    ? 11
-    : k === 'ivory'
-      ? 70
-      : k === 'tower'
-        ? 77
-        : k === 'hotel'
-          ? 69
-          : k === 'tile'
-            ? 90
-            : k === 'brick'
-              ? 72
-              : k === 'white' || k === 'lamp'
-                ? 111
-                : stone
-                  ? 59
-                  : lattice
-                    ? 30
-                    : 19 + rand() * 16
+  const v = core
+    ? 62
+    : black
+      ? 11
+      : k === 'ivory'
+        ? 70
+        : k === 'tower'
+          ? 77
+          : k === 'hotel'
+            ? 69
+            : k === 'tile'
+              ? 90
+              : k === 'brick'
+                ? 72
+                : k === 'white' || k === 'lamp'
+                  ? 111
+                  : stone
+                    ? 59
+                    : lattice
+                      ? 30
+                      : 19 + rand() * 16
   const warmth = k === 'brick' ? 22 : 0
   const tint = (q: number) => rgb((v + warmth) * q, (v + 5 - warmth) * q, (v + 17 - warmth) * q)
   const dark = side ? 0.5 + rand() * 0.21 : 0.9
@@ -273,6 +285,20 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
   for (let j = 0; j < floors; j++) {
     const y = cap + j * s
     const pane = interior(j)
+    const row = openings(side ? 'grid' : rhythm, n, span, j)
+    if (core && j % 4 === 0) continue
+    const service =
+      !side &&
+      !lattice &&
+      h > 115 &&
+      j > 1 &&
+      (rhythm === 'piers' || rhythm === 'gallery' || rhythm === 'triplet') &&
+      (j + (key(id) % 11)) % 10 === 0
+    if (service) {
+      rect(p, edge, y, span, s * 0.76, finish === 'bronze' ? '#271d1b' : '#121a22')
+      for (let l = 1; l < s * 0.73; l += 1.6) rect(p, edge, y + l, span, 0.55, '#8295a65e')
+      continue
+    }
     const bank = rand(),
       ribbon = dense || black || k === 'bands' || k === 'ivory'
     const rowHeight =
@@ -319,9 +345,27 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
     let on = rand() < rate,
       light = rand(),
       phase = rand()
-    for (let i = 0; i < n; i++) {
-      const x = edge + i * bay
-      if (i === 0 || rand() < (k === 'ivory' ? 0.81 : ribbon ? 0.32 : glass ? 0.49 : 0.81)) {
+    for (const [i, opening] of row.entries()) {
+      const x = edge + opening.start + opening.pier
+      const bay = opening.width - opening.pier
+      if (opening.pier) {
+        rect(
+          p,
+          x - opening.pier,
+          y - 0.9,
+          opening.pier,
+          s,
+          finish === 'bronze' ? '#443633' : stone ? '#747888' : '#203041',
+        )
+        rect(p, x - 0.5, y - 0.9, 0.65, s, '#090e19ab')
+      }
+      const grouped = rhythm === 'paired' || rhythm === 'triplet' || rhythm === 'gallery'
+      if (
+        i === 0 ||
+        (grouped && !side
+          ? opening.first
+          : rand() < (k === 'ivory' ? 0.81 : ribbon ? 0.32 : glass ? 0.49 : 0.81))
+      ) {
         on = rand() < rate
         light = rand()
         phase = rand()
@@ -329,26 +373,40 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
       const t = rand()
       const margin =
         bay *
-        (k === 'hotel'
-          ? 0.37
-          : k === 'tower'
-            ? 0.27
-            : k === 'tile' || k === 'ruby' || k === 'brick'
-              ? 0.22
-              : stone && !ribbon && !thick
-                ? 0.16
-                : ribbon
-                  ? 0.037
-                  : 0.085)
+        (!side && rhythm === 'punched' && !stone
+          ? 0.23
+          : k === 'hotel'
+            ? 0.37
+            : k === 'tower'
+              ? 0.27
+              : k === 'tile' || k === 'ruby' || k === 'brick'
+                ? 0.22
+                : stone && !ribbon && !thick
+                  ? 0.16
+                  : ribbon
+                    ? 0.037
+                    : lattice
+                      ? 0.036
+                      : 0.085)
       const dx = x + margin,
         dw = bay - 2 * margin
-      const dh = rowHeight * (k === 'ivory' && j === 0 ? 1.45 : ribbon ? 0.84 + 0.16 * t : 0.94)
+      const dh =
+        rowHeight *
+        (core
+          ? 0.52
+          : !side && rhythm === 'gallery' && j % 4 === 0
+            ? 0.68
+            : k === 'ivory' && j === 0
+              ? 1.45
+              : ribbon
+                ? 0.84 + 0.16 * t
+                : 0.94)
       if (stone) {
         rect(p, dx - 0.65, y - 0.83, dw + 1, dh + 1.38, '#0c131ef2')
         rect(p, dx, y + dh, dw + 0.6, 0.74, '#d7e3ff85')
       }
       const intensity = lattice
-        ? 0.71 + 0.43 * t
+        ? 0.69 + 0.29 * t
         : k === 'ivory' && j === 0
           ? 1
           : k === 'hotel' || k === 'tower'
@@ -361,7 +419,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
         // Red values below 128 carry a fixed fixture level. The upper
         // interval is reserved for the phase of switchable office suites.
         const steady = lattice
-          ? 80
+          ? 59
           : id === 'C1' || id === 'B3' || id === 'A1'
             ? 52
             : b.d > 1850
@@ -382,7 +440,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
   }
   if (k === 'fins' || k === 'stone' || k === 'lantern' || k === 'ribs') {
     for (let i = 0; i <= n; i += k === 'stone' && !side ? 2 : 1) {
-      const x = edge + i * bay
+      const x = edge + (i * span) / n
       const h0 = k === 'fins' ? s * 6.86 : h
       rect(
         p,
@@ -394,6 +452,11 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
       )
       rect(p, x + 0.6, cap - 2, 1.3, h0, '#09162ca6')
     }
+  }
+  if (core) {
+    rect(p, 0, 0, w * 0.12, h, '#1118278a')
+    rect(p, w * 0.84, 0, w * 0.16, h, '#080c167a')
+    rect(p, w * 0.12, 0, 0.84, h, '#c4c7cf96')
   }
   if (k === 'fins' || k === 'blank') {
     const y = k === 'fins' ? s * 6.67 : 0
@@ -478,7 +541,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
       id === 'C7' ||
       id === 'B1' ||
       id === 'B9' ||
-      (rand() < 0.34 && id.startsWith('infill') && b.d > 1100)
+      (rand() < 0.34 && id.startsWith('infill') && b.d > 1100 && w > 29 && !core && k !== 'base')
     if (sign) {
       const col =
         id === 'C7'
@@ -550,7 +613,8 @@ export function building(plates: Plates, b: Block) {
   const { x, d, width, height, depth, id } = b
   const left = x - width / 2,
     right = x + width / 2
-  const yaw = (random(key(id) + 420)() - 0.5) * (id === 'B7' ? 0 : id.startsWith('infill') ? 0.29 : 0.19)
+  const yaw =
+    (random(key(b.lot ?? id) + 420)() - 0.5) * (id === 'B7' ? 0 : id.startsWith('infill') ? 0.29 : 0.19)
   const frontL = d - width * yaw * 0.5,
     frontR = d + width * yaw * 0.5
   const a = project(left, height, frontL),
@@ -568,8 +632,8 @@ export function building(plates: Plates, b: Block) {
     const sx = u[0] + (a[0] - u[0]) * t + rand() * span * 0.72
     rect(p, sx, y, span * 0.24 * rand(), 1 + rand() * 2, rand() < 0.5 ? '#222d3a' : '#0c131d')
   }
-  if (b.d < 1750 || rand() < 0.48)
-    for (let i = 0; i < 3; i++) {
+  if (b.style !== 'base' && (b.d < 1750 || rand() < 0.48))
+    for (let i = 0; i < Math.min(5, Math.ceil(span / 32)); i++) {
       const w = span * (0.04 + 0.28 * rand()),
         hh = rand() * Math.min(span * 0.12, 12) + 1
       const l = u[0] + rand() * (span - w),

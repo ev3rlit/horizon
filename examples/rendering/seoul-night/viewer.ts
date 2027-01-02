@@ -1,10 +1,13 @@
 import { retireCanvas } from '../radiance-band/canvas'
 import { width, height } from './paint'
 import { lens } from './district'
+import { looks, type Look } from './film'
 import { night } from './scene'
 
 export async function openSeoul(root: HTMLElement, editor = false) {
   const opts = new URLSearchParams(location.search)
+  const names = Object.keys(looks) as Look[]
+  let look = names.find((name) => name === opts.get('look')) ?? 'midnight'
   const requested = opts.get('api')
   let api: 'webgpu' | 'webgl2' =
     requested === 'webgl2' || (!requested && !navigator.gpu) ? 'webgl2' : 'webgpu'
@@ -15,7 +18,7 @@ export async function openSeoul(root: HTMLElement, editor = false) {
 .seoul-night{position:fixed;inset:0;background:#080e17;color:#fff;display:grid;place-items:center;font:14px system-ui;cursor:none}
 .seoul-night canvas{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
 .seoul-night output{z-index:1;max-width:90%;letter-spacing:.08em}
-.seoul-night nav{display:flex;align-items:center;position:absolute;bottom:5%;gap:6px;padding:5px;border:1px solid #eef3ff36;border-radius:28px;background:#0c1524d9;backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .4s}
+.seoul-night nav{display:flex;flex-wrap:wrap;justify-content:center;max-width:95%;align-items:center;position:absolute;bottom:5%;gap:6px;padding:5px;border:1px solid #eef3ff36;border-radius:28px;background:#0c1524d9;backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .4s}
 .seoul-night button{font:500 13px system-ui;color:inherit;border:0;padding:10px 15px;background:transparent;border-radius:22px;cursor:pointer;white-space:nowrap}
 .seoul-night button:hover,.seoul-night button:focus-visible{background:#d9edff26}
 .seoul-night[data-ui],.seoul-night:focus-within{cursor:auto}
@@ -23,11 +26,11 @@ export async function openSeoul(root: HTMLElement, editor = false) {
 </style>
 <canvas width="1920" height="1080" aria-label="서울의 밤, 산 능선 아래 도심과 오른쪽 대로의 차량"></canvas>
 <output>서울의 밤</output>
-<nav aria-label="장면 조절"><button title="Space">일시 정지</button><button title="L">간판 끄기</button><button title="F">전체 화면</button></nav>`
+<nav aria-label="장면 조절"><button title="Space">일시 정지</button><button title="L">간판 끄기</button><button title="색감 전환 (C)" aria-label="색감 전환"></button><button title="F">전체 화면</button></nav>`
   root.replaceChildren(app)
   let canvas = app.querySelector('canvas')!
   const status = app.querySelector('output')!
-  const [play, light, full] = app.querySelectorAll('button')
+  const [play, light, color, full] = app.querySelectorAll('button')
   const stop = new AbortController(),
     { signal } = stop
   let scene: Awaited<ReturnType<typeof night>> | undefined
@@ -51,7 +54,11 @@ export async function openSeoul(root: HTMLElement, editor = false) {
     }
   }
   function draw(dt: number) {
-    scene!.draw(time, dt, lit)
+    scene!.draw(time, dt, lit, look)
+    if (canvas.dataset.look !== look) {
+      canvas.dataset.look = look
+      color.textContent = looks[look].label
+    }
     canvas.dataset.time = String(time)
     if (canvas.dataset.lit !== String(lit)) canvas.dataset.lit = String(lit)
     if (canvas.dataset.paused !== String(paused)) canvas.dataset.paused = String(paused)
@@ -112,6 +119,10 @@ export async function openSeoul(root: HTMLElement, editor = false) {
       lit = !lit
       draw(0)
     }
+    color.onclick = () => {
+      look = names[(names.indexOf(look) + 1) % names.length]
+      draw(0)
+    }
     full.onclick = () => {
       void (document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen()).catch(
         (error) => console.warn(error),
@@ -141,6 +152,7 @@ export async function openSeoul(root: HTMLElement, editor = false) {
           e.preventDefault()
           play.click()
         }
+        if (e.code === 'KeyC') color.click()
         if (e.code === 'KeyL') light.click()
         if (e.code === 'KeyF' && !full.hidden) full.click()
       },

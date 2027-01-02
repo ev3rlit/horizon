@@ -1,3 +1,4 @@
+import { elevation, finishes } from './architecture'
 import { key, random, type Block } from './district'
 import { fade, rect, rgb, type Pen } from './paint'
 
@@ -10,11 +11,11 @@ export function rooms(b: Block, side: boolean) {
     office = b.style === 'ivory'
   const glass = curtain || ['black', 'glass', 'ribs', 'ribbon', 'ice', 'neon', 'bands'].includes(b.style)
   const cool = ['#a6d9ff', '#a6eaff', '#e8f6ff', '#b6dffc', '#c8fff5', '#f6ffff']
-  const warm = ['#ffe1b6', '#ffd89e', '#fcf4dd', '#ffc792']
+  const warm = ['#ffd595', '#ffb666', '#ffe1b5', '#ffa564']
   return (story: number) => {
     const row = random(seed ^ Math.imul(story + 1, 0x9e3779b1))
     const amber =
-      b.style === 'amber' || (office && story === 0) || row() < (hotel ? 0.46 : curtain ? 0.22 : 0.09)
+      b.style === 'amber' || (office && story === 0) || row() < (hotel ? 0.46 : curtain ? 0.22 : 0.19)
     const fixtures = amber ? warm : cool
     const fixture = row()
     const tone =
@@ -58,13 +59,20 @@ export function rooms(b: Block, side: boolean) {
         if (r() < 0.064)
           rect(p, x + r() * w * 0.72, y + h * 0.64, w * 0.23, 0.72, r() < 0.8 ? '#7eb7d4' : '#f9b66e')
       } else {
-        const brightness = on ? Math.min(1, power * factor * (side ? 0.85 : 1)) : 0.17 + r() * 0.34
+        const brightness = on ? Math.min(1, power * factor * (side ? 0.85 : 1)) : 0.32 + r() * 0.24
         p.globalAlpha = brightness
         rect(p, x, y, w, h, c)
         // Ceiling strips, a desk-height band, and occasional screens, venetian
         // blinds or the dark edge of a partition break the continuous light.
         if (h > 1.8) {
-          rect(p, x, y + h * 0.53, w, h * 0.47, r() < 0.5 ? '#0a294357' : '#06172587')
+          rect(
+            p,
+            x,
+            y + h * 0.53,
+            w,
+            h * 0.47,
+            curtain ? '#10263947' : r() < 0.5 ? '#0a294357' : '#06172587',
+          )
           rect(
             p,
             x + w * 0.05,
@@ -103,7 +111,51 @@ export function rooms(b: Block, side: boolean) {
 
 export function cladding(p: Pen, b: Block, w: number, h: number, stone: boolean, side: boolean) {
   const seed = random(key(b.id) + (side ? 241 : 678))
+  const { finish } = elevation(b)
+  const [body, highlight, recess] = finishes[finish]
   const pitch = b.step
+  const pigment =
+    b.style === 'lattice' ? 0.08 : b.style === 'core' ? 0.47 : b.id.startsWith('infill') ? 0.4 : 0.22
+  rect(
+    p,
+    0,
+    0,
+    w,
+    h,
+    fade(
+      p,
+      [0, 0],
+      [w, 0],
+      recess + '42',
+      body +
+        Math.round(pigment * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      body + '26',
+    ),
+  )
+  if (finish === 'terracotta' || finish === 'limestone' || finish === 'precast') {
+    const scale = finish === 'terracotta' ? pitch * 0.13 : pitch * 0.52
+    for (let j = 0; j * scale < h; j++) {
+      const y = j * scale
+      rect(p, 0, y, w, 0.46, recess + '87')
+      for (let x = (j % 2) * scale * 1.14; x < w; x += scale * 2.28)
+        rect(p, x, y, 0.43, scale, highlight + '4a')
+    }
+  }
+  if (finish === 'zinc' || finish === 'bronze') {
+    for (let x = 0; x < w; x += 1.55) {
+      rect(p, x, 0, 0.59, h, highlight + '40')
+      rect(p, x + 0.62, 0, 0.44, h, recess + '9f')
+    }
+  }
+  if (finish === 'mirrored' || finish === 'smoke') {
+    for (let j = 0; j < 4; j++) {
+      const x = seed() * w,
+        span = w * (0.1 + 0.25 * seed())
+      rect(p, x, 0, span, h, fade(p, [x, 0], [x + span, 0], body + '00', highlight + '5b', body + '00'))
+    }
+  }
   const width = stone ? Math.min(pitch * 0.86, w / 4) : Math.max(w / b.bays, 3)
   if (stone) {
     for (let y = 0; y < h; y += pitch * 0.5) {

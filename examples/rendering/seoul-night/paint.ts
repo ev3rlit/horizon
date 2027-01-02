@@ -86,6 +86,30 @@ export function hills(plates: Plates) {
   rect(p, -50, 0, 1740, 520, fade(p, [0, 0], [0, 360], '#0d1625', '#111e32', '#1f2c40'))
   for (let i = 0; i < 80; i++)
     halo(p, rand() * 1700 - 40, 115 + 170 * rand(), 48 + rand() * 195, '#384e6a', rand() * 0.022)
+  // Low haze catches the light of the far district. Paint it before the ridges
+  // so the near hills cut through the skyglow, even at a subpixel edge.
+  const sky = random(5124)
+  p.save()
+  p.scale(1, 0.46)
+  halo(p, 594, 448, 622, '#386fcb', 0.67)
+  halo(p, 1270, 394, 525, '#ae5469', 0.59)
+  halo(p, 290, 410, 418, '#b46546', 0.24)
+  for (let i = 0; i < 74; i++) {
+    const x = sky() * 1740 - 60,
+      y = 145 + sky() * 246
+    p.save()
+    p.translate(x, y)
+    p.scale(1, 0.05 + sky() * 0.16)
+    halo(p, 0, 0, 136 + sky() * 380, '#8a85ba', 0.012 + sky() * 0.043)
+    p.restore()
+  }
+  p.restore()
+  for (let i = 0; i < 119; i++) {
+    const x = sky() * 1720 - 40,
+      y = sky() * 164,
+      r = 0.25 + sky() ** 5 * 0.85
+    rect(p, x, y, r, r, rgb(164, 206, 244, 0.13 + sky() * 0.55))
+  }
   function ridge(points: Point[], top: string, foot: string, spread: number) {
     const path: Point[] = []
     for (let i = 1; i < points.length; i++) {
@@ -140,8 +164,8 @@ export function hills(plates: Plates) {
       [1598, 126],
       [1710, 138],
     ],
-    '#0e192b',
-    '#182238',
+    '#142038',
+    '#354160',
     0.036,
   )
   ridge(
@@ -163,8 +187,8 @@ export function hills(plates: Plates) {
       [1602, 197],
       [1700, 207],
     ],
-    '#0e1829',
-    '#152034',
+    '#0b1426',
+    '#28375c',
     0.038,
   )
   ridge(
@@ -184,8 +208,8 @@ export function hills(plates: Plates) {
       [1543, 242],
       [1710, 206],
     ],
-    '#0d1627',
-    '#111c30',
+    '#070e1b',
+    '#161f36',
     0.042,
   )
   // Independently surveyed ribbons of lamps on the hillsides.
