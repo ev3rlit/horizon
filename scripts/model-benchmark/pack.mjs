@@ -49,6 +49,7 @@ const source = {
   '02': ['Herringbone Parquet', 'Poly Haven', 'Poly Haven', 'hp', 'herringbone_parquet'],
   '03': ['Peeling Painted Wall', 'Poly Haven', 'Poly Haven', 'ppw', 'peeling_painted_wall'],
   '04': ['Denim Fabric', 'Poly Haven', 'Poly Haven', 'df', 'denim_fabric'],
+  '05': ['Forest Leaves 02', 'Poly Haven', 'Poly Haven', 'fl02', 'forest_leaves_02'],
 }[round]
 assert.ok(
   source &&

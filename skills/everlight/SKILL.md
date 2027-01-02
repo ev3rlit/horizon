@@ -41,7 +41,7 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 
 - **멀티코어를 쓰거나 특정 실행만 싱글 스레드로 고정한다.** [월드와 Execution의 CPU 배분](references/guides/multicore.md)에서 독립 작업과 정책 범위를 고른다. 프로젝트가 공유하는 `execution.host`에 워커를 연결하고 `session.decision()`으로 실제 참여를 확인한다. 기존 동기 호출은 그대로 동기로 실행된다.
 
-- **텍스처나 PBR 머티리얼을 절차적으로 만든다.** [재질 IR 작성](references/guides/procedural-material.md)에서 시작해 [함수 추출과 재합성](references/patterns/material-composition.md)으로 필요한 구조를 만든다. 저장한 번들은 [원본 없는 재생과 외관 검증](references/verification/material-reconstruction.md)으로 확인한다.
+- **텍스처나 PBR 머티리얼을 절차적으로 만든다.** [텍스처 제작 순서와 실행 예제](references/guides/procedural-material.md)를 보고 [기존 텍스처 함수 선택과 재합성](references/patterns/material-composition.md)으로 구조·결·표면 반응을 나눠 만든다. 저장한 번들은 [원본 없는 재생과 외관 검증](references/verification/material-reconstruction.md)으로 확인한다.
 
 - **기준 재질을 재현하거나 후보를 개선한다.** [Spatial Analysis](references/guides/spatial-analysis.md)에서 구조·스케일·채널 관계를 관측하고 [Composable Learning](references/guides/composable-learning.md)으로 다음 변경을 정한다. 반복 생성이 느리면 [GPU Compute와 실행 계획 재사용](references/patterns/material-gpu-compute.md)을 확인한다.
 

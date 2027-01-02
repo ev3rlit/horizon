@@ -42,6 +42,7 @@ export { binaryCounts } from '../../engine/src/observation/analysis/binary'
 export { field, directionalLight, type VolumeField } from '../../engine/src/field/index'
 export { digest } from '../../engine/src/cinematic/data'
 export { grid as spatialGrid } from '../../engine/src/observation/analysis/source'
+export * as spatialProfile from '../../engine/src/observation/analysis/profile'
 export { compile as compileSpatialProfile } from '../../engine/src/observation/analysis/profile'
 
 export * as virtualField from '../../engine/src/field/index'

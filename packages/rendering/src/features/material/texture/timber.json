@@ -1,0 +1,2817 @@
+{
+  "periodicChart@1": {
+    "inputs": {
+      "uv": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "spanX": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.01,
+        "max": 20,
+        "default": 1.7
+      },
+      "spanY": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.01,
+        "max": 20,
+        "default": 1.1333333333333333
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n0",
+            "at": {
+              "arg": "uv"
+            },
+            "scale": [3.4, 3.4],
+            "angle": 0,
+            "offsetM": [0.211, -0.074]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n1",
+            "at": {
+              "ref": "n0"
+            },
+            "periodM": [
+              {
+                "arg": "spanX"
+              },
+              {
+                "arg": "spanY"
+              }
+            ]
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n2",
+            "at": {
+              "ref": "n0"
+            },
+            "scale": [1, 1],
+            "angle": 0,
+            "offsetM": [0.43, 0.37]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n3",
+            "at": {
+              "ref": "n2"
+            },
+            "periodM": [
+              {
+                "arg": "spanX"
+              },
+              {
+                "arg": "spanY"
+              }
+            ]
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n4",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n5",
+            "op": "multiply",
+            "left": {
+              "ref": "n4"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n6",
+            "op": "maximum",
+            "left": {
+              "ref": "n4"
+            },
+            "right": {
+              "ref": "n5"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n7",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n8",
+            "op": "multiply",
+            "left": {
+              "ref": "n7"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n9",
+            "op": "maximum",
+            "left": {
+              "ref": "n7"
+            },
+            "right": {
+              "ref": "n8"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n10",
+            "at": {
+              "ref": "n3"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n11",
+            "op": "multiply",
+            "left": {
+              "ref": "n10"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n12",
+            "op": "maximum",
+            "left": {
+              "ref": "n10"
+            },
+            "right": {
+              "ref": "n11"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n13",
+            "at": {
+              "ref": "n3"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n14",
+            "op": "multiply",
+            "left": {
+              "ref": "n13"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n15",
+            "op": "maximum",
+            "left": {
+              "ref": "n13"
+            },
+            "right": {
+              "ref": "n14"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n16",
+            "op": "add",
+            "left": {
+              "ref": "n12"
+            },
+            "right": {
+              "ref": "n15"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n17",
+            "op": "multiply",
+            "left": {
+              "ref": "n16"
+            },
+            "right": 0.68
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n18",
+            "at": {
+              "arg": "uv"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n19",
+            "op": "subtract",
+            "left": {
+              "ref": "n6"
+            },
+            "right": {
+              "ref": "n18"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n20",
+            "at": {
+              "arg": "uv"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n21",
+            "op": "subtract",
+            "left": {
+              "ref": "n9"
+            },
+            "right": {
+              "ref": "n20"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n22",
+            "from": {
+              "ref": "n19"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n23",
+            "from": {
+              "ref": "n21"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n24",
+            "from": {
+              "ref": "n17"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n25",
+            "at": {
+              "arg": "uv"
+            },
+            "offsetM": [
+              {
+                "ref": "n22"
+              },
+              {
+                "ref": "n23"
+              },
+              {
+                "ref": "n24"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "value": {
+        "ref": "n25"
+      }
+    }
+  },
+  "herringboneFrame@1": {
+    "inputs": {
+      "uv": {
+        "kind": "point",
+        "unit": "m"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n0",
+            "at": {
+              "arg": "uv"
+            },
+            "scale": [113.13708498984761, 127.27922061357856],
+            "angle": -0.7853981633974483,
+            "offsetM": [-2.11, 0.04]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n1",
+            "at": {
+              "ref": "n0"
+            },
+            "periodM": [1, 1]
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n2",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n3",
+            "op": "multiply",
+            "left": {
+              "ref": "n2"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n4",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n5",
+            "at": {
+              "arg": "uv"
+            },
+            "scale": [160, 1],
+            "angle": 0,
+            "offsetM": [-7.65, 0]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n6",
+            "at": {
+              "ref": "n5"
+            },
+            "periodM": [20, 1]
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n7",
+            "at": {
+              "ref": "n6"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n8",
+            "op": "subtract",
+            "left": {
+              "ref": "n7"
+            },
+            "right": {
+              "ref": "n3"
+            }
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "n9",
+            "from": {
+              "ref": "n7"
+            },
+            "source": [-1e-5, 1e-5],
+            "target": [0, 1]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n10",
+            "op": "multiply",
+            "left": {
+              "ref": "n9"
+            },
+            "right": 20
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n11",
+            "op": "subtract",
+            "left": 10,
+            "right": {
+              "ref": "n10"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n12",
+            "op": "add",
+            "left": {
+              "ref": "n7"
+            },
+            "right": {
+              "ref": "n11"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n13",
+            "op": "subtract",
+            "left": {
+              "ref": "n12"
+            },
+            "right": {
+              "ref": "n4"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n14",
+            "op": "multiply",
+            "left": {
+              "ref": "n8"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n15",
+            "op": "maximum",
+            "left": {
+              "ref": "n8"
+            },
+            "right": {
+              "ref": "n14"
+            }
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "n16",
+            "from": {
+              "ref": "n15"
+            },
+            "source": [4.9999995, 5.0000005],
+            "target": [1, 0]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n17",
+            "op": "subtract",
+            "left": {
+              "ref": "n8"
+            },
+            "right": {
+              "ref": "n13"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n18",
+            "op": "multiply",
+            "left": {
+              "ref": "n17"
+            },
+            "right": {
+              "ref": "n16"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n19",
+            "op": "add",
+            "left": {
+              "ref": "n13"
+            },
+            "right": {
+              "ref": "n18"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n20",
+            "op": "subtract",
+            "left": {
+              "ref": "n3"
+            },
+            "right": {
+              "ref": "n4"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n21",
+            "op": "multiply",
+            "left": {
+              "ref": "n20"
+            },
+            "right": {
+              "ref": "n16"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n22",
+            "op": "add",
+            "left": {
+              "ref": "n4"
+            },
+            "right": {
+              "ref": "n21"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n23",
+            "op": "multiply",
+            "left": {
+              "ref": "n22"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n24",
+            "op": "maximum",
+            "left": {
+              "ref": "n22"
+            },
+            "right": {
+              "ref": "n23"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n25",
+            "op": "subtract",
+            "left": 0.5,
+            "right": {
+              "ref": "n24"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n26",
+            "op": "multiply",
+            "left": {
+              "ref": "n19"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n27",
+            "op": "maximum",
+            "left": {
+              "ref": "n19"
+            },
+            "right": {
+              "ref": "n26"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n28",
+            "op": "subtract",
+            "left": 5,
+            "right": {
+              "ref": "n27"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n29",
+            "op": "add",
+            "left": {
+              "ref": "n19"
+            },
+            "right": {
+              "ref": "n22"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n30",
+            "op": "multiply",
+            "left": {
+              "ref": "n29"
+            },
+            "right": -0.00625
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n31",
+            "op": "subtract",
+            "left": {
+              "ref": "n19"
+            },
+            "right": {
+              "ref": "n22"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n32",
+            "op": "multiply",
+            "left": {
+              "ref": "n16"
+            },
+            "right": 2
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n33",
+            "op": "subtract",
+            "left": {
+              "ref": "n32"
+            },
+            "right": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n34",
+            "op": "multiply",
+            "left": {
+              "ref": "n31"
+            },
+            "right": {
+              "ref": "n33"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n35",
+            "op": "multiply",
+            "left": {
+              "ref": "n34"
+            },
+            "right": -0.005555555555555556
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n36",
+            "from": {
+              "ref": "n30"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n37",
+            "from": {
+              "ref": "n35"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n38",
+            "at": {
+              "arg": "uv"
+            },
+            "offsetM": [
+              {
+                "ref": "n36"
+              },
+              {
+                "ref": "n37"
+              },
+              0
+            ]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n39",
+            "at": {
+              "ref": "n38"
+            },
+            "periodM": [0.5, 0.3333333333333333]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n40",
+            "op": "multiply",
+            "left": {
+              "ref": "n19"
+            },
+            "right": 0.02823
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n41",
+            "op": "multiply",
+            "left": {
+              "ref": "n22"
+            },
+            "right": 0.02823
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n42",
+            "at": {
+              "arg": "uv"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n43",
+            "op": "subtract",
+            "left": {
+              "ref": "n40"
+            },
+            "right": {
+              "ref": "n42"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n44",
+            "at": {
+              "arg": "uv"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n45",
+            "op": "subtract",
+            "left": {
+              "ref": "n41"
+            },
+            "right": {
+              "ref": "n44"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n46",
+            "from": {
+              "ref": "n43"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n47",
+            "from": {
+              "ref": "n45"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n48",
+            "at": {
+              "arg": "uv"
+            },
+            "offsetM": [
+              {
+                "ref": "n46"
+              },
+              {
+                "ref": "n47"
+              },
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "local": {
+        "ref": "n48"
+      },
+      "key": {
+        "ref": "n39"
+      },
+      "center": {
+        "ref": "n38"
+      },
+      "side": {
+        "ref": "n25"
+      },
+      "end": {
+        "ref": "n28"
+      },
+      "along": {
+        "ref": "n19"
+      },
+      "across": {
+        "ref": "n22"
+      }
+    }
+  },
+  "oakFigure@1": {
+    "inputs": {
+      "local": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "key": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "seed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999000,
+        "default": 728
+      },
+      "bend": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0,
+        "max": 0.02,
+        "default": 0.009
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "tilePattern@1",
+          "options": {
+            "as": "n0",
+            "at": {
+              "arg": "key"
+            },
+            "widthM": 0.003,
+            "heightM": 0.003,
+            "gapM": 0.0001,
+            "plane": "xy",
+            "seed": {
+              "arg": "seed"
+            }
+          }
+        },
+        {
+          "use": "tilePattern@1",
+          "options": {
+            "as": "n1",
+            "at": {
+              "arg": "key"
+            },
+            "widthM": 0.0041,
+            "heightM": 0.0041,
+            "gapM": 0.0001,
+            "plane": "xy",
+            "seed": {
+              "arg": "seed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n2",
+            "op": "multiply",
+            "left": {
+              "ref": "n1",
+              "port": "cellId"
+            },
+            "right": 4.7
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n3",
+            "from": {
+              "ref": "n2"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n4",
+            "at": {
+              "arg": "local"
+            },
+            "offsetM": [
+              0,
+              0,
+              {
+                "ref": "n3"
+              }
+            ]
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n5",
+            "at": {
+              "ref": "n4"
+            },
+            "scale": [0.36, 1],
+            "angle": 0,
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "n6",
+            "at": {
+              "ref": "n5"
+            },
+            "sizeM": 0.039,
+            "seed": {
+              "arg": "seed"
+            },
+            "seedOffset": 12,
+            "octaves": 3,
+            "gain": 0.42,
+            "basis": "simplex",
+            "lacunarity": 2.09
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n7",
+            "op": "subtract",
+            "left": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n8",
+            "at": {
+              "arg": "local"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n9",
+            "op": "multiply",
+            "left": {
+              "ref": "n8"
+            },
+            "right": 0.113
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n10",
+            "op": "multiply",
+            "left": {
+              "ref": "n7"
+            },
+            "right": {
+              "ref": "n9"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n11",
+            "from": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "low": 0.55,
+            "high": 0.87
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n12",
+            "op": "multiply",
+            "left": {
+              "ref": "n11"
+            },
+            "right": 1.34
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n13",
+            "op": "add",
+            "left": 0.53,
+            "right": {
+              "ref": "n12"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n14",
+            "op": "multiply",
+            "left": {
+              "arg": "bend"
+            },
+            "right": {
+              "ref": "n13"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n15",
+            "op": "multiply",
+            "left": {
+              "ref": "n6"
+            },
+            "right": {
+              "ref": "n14"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n16",
+            "op": "add",
+            "left": {
+              "ref": "n10"
+            },
+            "right": {
+              "ref": "n15"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n17",
+            "from": {
+              "ref": "n16"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n18",
+            "at": {
+              "ref": "n4"
+            },
+            "offsetM": [
+              0,
+              {
+                "ref": "n17"
+              },
+              0
+            ]
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n19",
+            "at": {
+              "ref": "n18"
+            },
+            "scale": [0.075, 1],
+            "angle": 0,
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "n20",
+            "at": {
+              "ref": "n19"
+            },
+            "sizeM": 0.015,
+            "seed": {
+              "arg": "seed"
+            },
+            "seedOffset": 33,
+            "octaves": 2,
+            "gain": 0.48,
+            "basis": "simplex",
+            "lacunarity": 2.09
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n21",
+            "at": {
+              "ref": "n18"
+            },
+            "scale": [0.14, 1],
+            "angle": 0,
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "n22",
+            "at": {
+              "ref": "n21"
+            },
+            "sizeM": 0.0072,
+            "seed": {
+              "arg": "seed"
+            },
+            "seedOffset": 90,
+            "octaves": 1,
+            "gain": 0.5,
+            "basis": "simplex",
+            "lacunarity": 2.09
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n23",
+            "at": {
+              "ref": "n18"
+            },
+            "scale": [0.43, 1],
+            "angle": 0,
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "n24",
+            "at": {
+              "ref": "n23"
+            },
+            "sizeM": 0.0084,
+            "seed": {
+              "arg": "seed"
+            },
+            "seedOffset": 243,
+            "octaves": 2,
+            "gain": 0.4,
+            "basis": "simplex",
+            "lacunarity": 2.09
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n25",
+            "at": {
+              "arg": "local"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n26",
+            "at": {
+              "arg": "local"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n27",
+            "op": "multiply",
+            "left": {
+              "ref": "n25"
+            },
+            "right": {
+              "ref": "n26"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n28",
+            "op": "subtract",
+            "left": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n29",
+            "op": "multiply",
+            "left": 1.9,
+            "right": {
+              "ref": "n28"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n30",
+            "op": "multiply",
+            "left": {
+              "ref": "n27"
+            },
+            "right": {
+              "ref": "n29"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n31",
+            "op": "multiply",
+            "left": {
+              "ref": "n1",
+              "port": "cellId"
+            },
+            "right": 1.1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n32",
+            "op": "add",
+            "left": 0.72,
+            "right": {
+              "ref": "n31"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n33",
+            "at": {
+              "ref": "n18"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n34",
+            "op": "subtract",
+            "left": {
+              "ref": "n1",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n35",
+            "op": "multiply",
+            "left": {
+              "ref": "n34"
+            },
+            "right": 0.027
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n36",
+            "op": "add",
+            "left": {
+              "ref": "n33"
+            },
+            "right": {
+              "ref": "n35"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n37",
+            "op": "multiply",
+            "left": {
+              "ref": "n36"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n38",
+            "op": "maximum",
+            "left": {
+              "ref": "n36"
+            },
+            "right": {
+              "ref": "n37"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n39",
+            "op": "multiply",
+            "left": {
+              "ref": "n38"
+            },
+            "right": 1.6
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n40",
+            "at": {
+              "ref": "n18"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n41",
+            "from": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "low": 0.75,
+            "high": 0.94
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n42",
+            "op": "subtract",
+            "left": {
+              "ref": "n39"
+            },
+            "right": {
+              "ref": "n40"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n43",
+            "op": "multiply",
+            "left": {
+              "ref": "n42"
+            },
+            "right": {
+              "ref": "n41"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n44",
+            "op": "add",
+            "left": {
+              "ref": "n40"
+            },
+            "right": {
+              "ref": "n43"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n45",
+            "op": "multiply",
+            "left": {
+              "ref": "n44"
+            },
+            "right": {
+              "ref": "n32"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n46",
+            "op": "multiply",
+            "left": {
+              "ref": "n20"
+            },
+            "right": 0.0036
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n47",
+            "op": "multiply",
+            "left": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "right": 0.03
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n48",
+            "op": "add",
+            "left": {
+              "ref": "n45"
+            },
+            "right": {
+              "ref": "n30"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n49",
+            "op": "add",
+            "left": {
+              "ref": "n48"
+            },
+            "right": {
+              "ref": "n46"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n50",
+            "op": "add",
+            "left": {
+              "ref": "n49"
+            },
+            "right": {
+              "ref": "n47"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n51",
+            "at": {
+              "arg": "local"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n52",
+            "op": "subtract",
+            "left": 0,
+            "right": {
+              "ref": "n51"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n53",
+            "at": {
+              "arg": "local"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n54",
+            "op": "subtract",
+            "left": {
+              "ref": "n50"
+            },
+            "right": {
+              "ref": "n53"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n55",
+            "from": {
+              "ref": "n52"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n56",
+            "from": {
+              "ref": "n54"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n57",
+            "at": {
+              "arg": "local"
+            },
+            "offsetM": [
+              {
+                "ref": "n55"
+              },
+              {
+                "ref": "n56"
+              },
+              0
+            ]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n58",
+            "at": {
+              "ref": "n57"
+            },
+            "periodM": [1, 0.0125]
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n59",
+            "at": {
+              "ref": "n58"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n60",
+            "op": "multiply",
+            "left": {
+              "ref": "n59"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n61",
+            "op": "maximum",
+            "left": {
+              "ref": "n59"
+            },
+            "right": {
+              "ref": "n60"
+            }
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "n62",
+            "from": {
+              "ref": "n61"
+            },
+            "source": [0.00275, 0.00016],
+            "target": [0, 1]
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n63",
+            "from": {
+              "ref": "n61"
+            },
+            "low": 0.0028,
+            "high": -0.0002
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n64",
+            "op": "multiply",
+            "left": {
+              "ref": "n11"
+            },
+            "right": 0.89
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n65",
+            "op": "subtract",
+            "left": {
+              "ref": "n62"
+            },
+            "right": {
+              "ref": "n63"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n66",
+            "op": "multiply",
+            "left": {
+              "ref": "n65"
+            },
+            "right": {
+              "ref": "n64"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n67",
+            "op": "add",
+            "left": {
+              "ref": "n63"
+            },
+            "right": {
+              "ref": "n66"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n68",
+            "op": "subtract",
+            "left": 0.225,
+            "right": {
+              "ref": "n67"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n69",
+            "op": "multiply",
+            "left": {
+              "ref": "n68"
+            },
+            "right": 16.8
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n70",
+            "op": "multiply",
+            "left": {
+              "ref": "n22"
+            },
+            "right": 7.6
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n71",
+            "op": "multiply",
+            "left": {
+              "ref": "n20"
+            },
+            "right": 11.4
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n72",
+            "op": "multiply",
+            "left": {
+              "ref": "n24"
+            },
+            "right": 5.8
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n73",
+            "op": "add",
+            "left": {
+              "ref": "n69"
+            },
+            "right": {
+              "ref": "n70"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n74",
+            "op": "add",
+            "left": {
+              "ref": "n73"
+            },
+            "right": {
+              "ref": "n71"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n75",
+            "op": "add",
+            "left": {
+              "ref": "n74"
+            },
+            "right": {
+              "ref": "n72"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n76",
+            "op": "multiply",
+            "left": 1.24,
+            "right": {
+              "ref": "n0",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n77",
+            "op": "add",
+            "left": 0.4,
+            "right": {
+              "ref": "n76"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n78",
+            "op": "multiply",
+            "left": {
+              "ref": "n75"
+            },
+            "right": {
+              "ref": "n77"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n79",
+            "op": "subtract",
+            "left": {
+              "ref": "n1",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n80",
+            "op": "multiply",
+            "left": {
+              "ref": "n79"
+            },
+            "right": 25.4
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n81",
+            "op": "subtract",
+            "left": {
+              "ref": "n0",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n82",
+            "op": "multiply",
+            "left": {
+              "ref": "n81"
+            },
+            "right": -7
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n83",
+            "op": "add",
+            "left": {
+              "ref": "n80"
+            },
+            "right": {
+              "ref": "n82"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "tone": {
+        "ref": "n83"
+      },
+      "grain": {
+        "ref": "n78"
+      },
+      "hue": {
+        "ref": "n0",
+        "port": "cellId"
+      },
+      "ray": {
+        "ref": "n24"
+      },
+      "streak": {
+        "ref": "n22"
+      },
+      "growth": {
+        "ref": "n20"
+      }
+    }
+  },
+  "wornJoints@1": {
+    "inputs": {
+      "side": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "end": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "wear": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "fleck": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n0",
+            "op": "multiply",
+            "left": {
+              "arg": "end"
+            },
+            "right": 0.82
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n1",
+            "op": "minimum",
+            "left": {
+              "arg": "side"
+            },
+            "right": {
+              "ref": "n0"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n2",
+            "op": "multiply",
+            "left": {
+              "arg": "fleck"
+            },
+            "right": 0.32
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n3",
+            "op": "add",
+            "left": {
+              "arg": "wear"
+            },
+            "right": {
+              "ref": "n2"
+            }
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "n4",
+            "from": {
+              "ref": "n3"
+            },
+            "source": [-0.41, 0.83],
+            "target": [0.02, 1]
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n5",
+            "from": {
+              "ref": "n1"
+            },
+            "low": 0.112,
+            "high": -0.01
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n6",
+            "op": "multiply",
+            "left": {
+              "ref": "n4"
+            },
+            "right": {
+              "ref": "n4"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n7",
+            "op": "multiply",
+            "left": {
+              "ref": "n5"
+            },
+            "right": {
+              "ref": "n6"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n8",
+            "from": {
+              "ref": "n1"
+            },
+            "low": 0.27,
+            "high": 0.075
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n9",
+            "from": {
+              "arg": "end"
+            },
+            "low": 0.74,
+            "high": 0.04
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n10",
+            "op": "multiply",
+            "left": {
+              "ref": "n9"
+            },
+            "right": 0.31
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n11",
+            "op": "add",
+            "left": 1,
+            "right": {
+              "ref": "n10"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n12",
+            "op": "multiply",
+            "left": {
+              "ref": "n7"
+            },
+            "right": {
+              "ref": "n11"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n13",
+            "op": "multiply",
+            "left": {
+              "ref": "n12"
+            },
+            "right": 36
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n14",
+            "op": "multiply",
+            "left": {
+              "ref": "n8"
+            },
+            "right": 1.65
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n15",
+            "op": "multiply",
+            "left": {
+              "ref": "n9"
+            },
+            "right": 2.6
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n16",
+            "op": "add",
+            "left": {
+              "ref": "n13"
+            },
+            "right": {
+              "ref": "n14"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n17",
+            "op": "add",
+            "left": {
+              "ref": "n16"
+            },
+            "right": {
+              "ref": "n15"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "open": {
+        "ref": "n12"
+      },
+      "dark": {
+        "ref": "n17"
+      }
+    }
+  },
+  "arcWear@1": {
+    "inputs": {
+      "uv": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "seed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999000,
+        "default": 728
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "n0",
+            "at": {
+              "arg": "uv"
+            },
+            "scale": [3.4, 3.4],
+            "angle": 0,
+            "offsetM": [-0.117, 0.192]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n1",
+            "at": {
+              "ref": "n0"
+            },
+            "periodM": [0.68, 0.68]
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n2",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n3",
+            "op": "multiply",
+            "left": {
+              "ref": "n2"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n4",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n5",
+            "op": "multiply",
+            "left": {
+              "ref": "n4"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n6",
+            "from": {
+              "ref": "n3"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n7",
+            "from": {
+              "ref": "n5"
+            },
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "n8",
+            "at": {
+              "ref": "n0"
+            },
+            "offsetM": [
+              {
+                "ref": "n6"
+              },
+              {
+                "ref": "n7"
+              },
+              0
+            ]
+          }
+        },
+        {
+          "use": "repeat@1",
+          "options": {
+            "as": "n9",
+            "at": {
+              "ref": "n8"
+            },
+            "periodM": [3.4, 3.4]
+          }
+        },
+        {
+          "use": "tilePattern@1",
+          "options": {
+            "as": "n10",
+            "at": {
+              "ref": "n9"
+            },
+            "widthM": 0.011,
+            "heightM": 0.011,
+            "gapM": 0.0001,
+            "plane": "xy",
+            "seed": {
+              "arg": "seed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n11",
+            "op": "subtract",
+            "left": {
+              "ref": "n10",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "tilePattern@1",
+          "options": {
+            "as": "n12",
+            "at": {
+              "ref": "n9"
+            },
+            "widthM": 0.0123,
+            "heightM": 0.0123,
+            "gapM": 0.0001,
+            "plane": "xy",
+            "seed": {
+              "arg": "seed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n13",
+            "op": "subtract",
+            "left": {
+              "ref": "n12",
+              "port": "cellId"
+            },
+            "right": 0.5
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n14",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "x",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n15",
+            "op": "multiply",
+            "left": {
+              "ref": "n11"
+            },
+            "right": 0.21
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n16",
+            "op": "subtract",
+            "left": {
+              "ref": "n14"
+            },
+            "right": {
+              "ref": "n15"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n17",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n18",
+            "op": "multiply",
+            "left": {
+              "ref": "n13"
+            },
+            "right": 0.36
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n19",
+            "op": "subtract",
+            "left": {
+              "ref": "n17"
+            },
+            "right": {
+              "ref": "n18"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n20",
+            "op": "multiply",
+            "left": {
+              "ref": "n11"
+            },
+            "right": 2.34
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n21",
+            "op": "multiply",
+            "left": {
+              "ref": "n16"
+            },
+            "right": 0.81
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n22",
+            "op": "add",
+            "left": {
+              "ref": "n20"
+            },
+            "right": {
+              "ref": "n21"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n23",
+            "op": "multiply",
+            "left": {
+              "ref": "n16"
+            },
+            "right": {
+              "ref": "n22"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n24",
+            "op": "add",
+            "left": {
+              "ref": "n19"
+            },
+            "right": {
+              "ref": "n23"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n25",
+            "op": "multiply",
+            "left": {
+              "ref": "n24"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n26",
+            "op": "maximum",
+            "left": {
+              "ref": "n24"
+            },
+            "right": {
+              "ref": "n25"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n27",
+            "op": "multiply",
+            "left": {
+              "ref": "n16"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n28",
+            "op": "maximum",
+            "left": {
+              "ref": "n16"
+            },
+            "right": {
+              "ref": "n27"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n29",
+            "from": {
+              "ref": "n28"
+            },
+            "low": 0.185,
+            "high": 0.051
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "n30",
+            "at": {
+              "ref": "n1"
+            },
+            "axis": "y",
+            "scaleM": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n31",
+            "op": "multiply",
+            "left": {
+              "ref": "n30"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n32",
+            "op": "maximum",
+            "left": {
+              "ref": "n30"
+            },
+            "right": {
+              "ref": "n31"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n33",
+            "from": {
+              "ref": "n32"
+            },
+            "low": 0.312,
+            "high": 0.202
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n34",
+            "op": "multiply",
+            "left": {
+              "ref": "n29"
+            },
+            "right": {
+              "ref": "n33"
+            }
+          }
+        },
+        {
+          "use": "tilePattern@1",
+          "options": {
+            "as": "n35",
+            "at": {
+              "ref": "n9"
+            },
+            "widthM": 0.0074,
+            "heightM": 0.0074,
+            "gapM": 0.0001,
+            "plane": "xy",
+            "seed": {
+              "arg": "seed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n36",
+            "op": "add",
+            "left": 0.37,
+            "right": {
+              "ref": "n35",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n37",
+            "op": "multiply",
+            "left": {
+              "ref": "n34"
+            },
+            "right": {
+              "ref": "n36"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n38",
+            "from": {
+              "ref": "n26"
+            },
+            "low": 0.0034,
+            "high": -0.0005
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n39",
+            "op": "multiply",
+            "left": {
+              "ref": "n38"
+            },
+            "right": {
+              "ref": "n37"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "value": {
+        "ref": "n39"
+      }
+    }
+  }
+}

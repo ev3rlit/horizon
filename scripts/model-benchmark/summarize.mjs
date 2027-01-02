@@ -128,8 +128,8 @@ for (const row of order) {
     samples.map((k) => [k, observation(item + '/maps/' + k + '.json')]),
   )
   const initialComparison = {}
-  if (['03', '04'].includes(plan.round)) {
-    const kind = plan.round === '04' ? 'denim' : 'wall'
+  const kind = { '03': 'wall', '04': 'denim', '05': 'forest' }[plan.round]
+  if (kind) {
     statistics['512-0'][kind] = read(item + '/maps/' + kind + '.json')
     if (initial) {
       const first = read(item + '/first/' + kind + '.json')
@@ -147,7 +147,7 @@ for (const row of order) {
       }
     }
   }
-  if (['02', '03', '04'].includes(plan.round)) {
+  if (plan.round === '02' || kind) {
     const pattern = (folder) => {
       const channels = read(item + '/' + folder + '/pattern.json')
       assert.equal(channels.side, 512)

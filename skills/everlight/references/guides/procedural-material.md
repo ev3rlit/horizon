@@ -4,11 +4,33 @@ kind: guide
 parent: guides
 title: 절차적 텍스처와 PBR 머티리얼 IR 작성
 summary: 재질 함수를 찾고 편집 가능한 그래프를 합성해 원본 이미지 없이 다시 실행할 번들을 만든다.
-keywords: [procedural material, procedural texture, material graph, texture IR, 텍스처 IR, 텍스쳐 IR, 절차적 텍스처, 머티리얼 IR, PBR, 재질 생성, Megascans, Poly Haven, createMaterialGraph, packMaterialGraph]
+keywords: [procedural material, procedural texture, material graph, texture IR, 텍스처 IR, 텍스쳐 IR, 절차적 텍스처, 머티리얼 IR, PBR, texture synthesis, texture.definitions, 텍스처 제작, 텍스쳐 만들기, 재질 생성, Megascans, Poly Haven, createMaterialGraph, packMaterialGraph]
 related: [patterns/material-composition, guides/spatial-analysis, guides/composable-learning, patterns/material-gpu-compute, verification/material-reconstruction]
 guideRefs: [rendering/material#graph]
-tests: [tests/everlight-skill-material.test.mjs, packages/rendering/tests/material-graph.test.ts]
+tests: [tests/texture-foundation.test.mjs, tests/everlight-skill-material.test.mjs, packages/rendering/tests/material-graph.test.ts]
 ---
+
+## 기준에서 생성식까지
+
+1. 실제 면적과 해상도, 채널별 전달 함수, 법선 축과 변위 범위를 기록한다. 물리 크기를 모르면 반복 횟수와 상대 폭으로 관측하고 추정치를 구분한다. 원본 파일과 원본에서 얻은 마스크는 평가 쪽에만 둔다.
+2. 큰 형태를 정한다. 반복 문양은 격자·회전·이음새, 자연물은 개체 크기·군집·빈 영역부터 본다. 한 장에 섞인 재료를 나열하고 색만으로 구분하기 어려우면 높이와 사광을 함께 본다. 원본이 없다면 꼭 지킬 형태와 허용 범위를 직접 정한다.
+3. [함수 표](../patterns/material-composition.md)에서 좌표와 마스크를 먼저 골라 흑백으로 확인한다. 그 위에 국소 좌표를 따르는 결, 경계와 미세 돌출을 더한다. 한 개체의 색·높이·거칠기·가림은 같은 개체 ID와 마스크를 읽게 한다.
+4. 처음 작동한 IR을 보관한다. 같은 시드·물리 영역에서 한 가설만 바꿔 [특징별 차이](spatial-analysis.md)를 본다. 작은 패치에서 놓친 긴 선이나 반복 경계는 전체 타일에서 다시 확인한다. 시각 판정이 필요하면 기본색, 사광, 2 × 2 반복을 같은 노출로 보여 준다.
+5. 사용자가 살릴 부분을 지정하면 해당 생성식의 입력과 출력을 고정한다. 변경 전후를 검산한 뒤 [원본 없는 번들](../verification/material-reconstruction.md)과 함수 사용법을 남긴다. 사용자가 결과에 만족하면 추가 탐색을 끝낸다.
+
+## 바로 실행할 합성 시편
+
+[texture.mjs](../../scripts/texture.mjs)는 군락 마스크 안에만 직조 디테일을 넣는다. 두 표면에서 거칠기의 반응 방향만 바꾸고 같은 색과 형상을 유지한다. 시편은 공개 함수와 재합성 경로를 검산하며 특정 완성 재질을 요구하지 않는다. Node 24에서 실행한다.
+
+```sh
+node --import tsx skills/everlight/scripts/texture.mjs compare
+dir=$(mktemp -d)
+node --import tsx skills/everlight/scripts/texture.mjs bundle > "$dir/surface.json"
+pin=$(node -p 'require(process.argv[1]).bundle.digest' "$dir/surface.json")
+node --import tsx skills/everlight/scripts/texture.mjs inspect "$dir/surface.json" "$pin"
+```
+
+`sample(seed, gain)`은 파일을 읽지 않고 번들을 만든다. 비교 출력에서 `heightRoughness`의 부호가 뒤집히고 높이·휘도 세 대역의 거리가 모두 0이어야 한다. 직접 만든 두 절차적 번들은 `compare 기준파일 기준판 후보파일 후보판` 순서로 전달한다. 실제 원본 맵은 [채널을 등록](spatial-analysis.md)하고 `compare(referenceObservation, candidateObservation)`에 전달한다. 이때 색 인코딩과 기준면을 공통 규약으로 정규화한다.
 
 ## 처음 만드는 경우
 

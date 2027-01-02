@@ -4,11 +4,19 @@ kind: guide
 parent: guides
 title: Spatial Analysis로 구조와 채널 관계 관측하기
 summary: 물리 단위가 맞는 입력에 같은 분석식을 적용하고 조건별 표본 수와 대역별 편차를 읽는다.
-keywords: [Spatial Analysis, 공간 분석, 공간 구조, conditionalDescriptor, 조건부 관측, scaleResiduals, 다중 스케일 잔차, 상관관계, PBR channel correlation, materialSpatialSource, spatial descriptor]
+keywords: [texture.profile, texture.bind, 텍스처 평가, Spatial Analysis, 공간 분석, 공간 구조, conditionalDescriptor, 조건부 관측, scaleResiduals, 다중 스케일 잔차, 상관관계, PBR channel correlation, materialSpatialSource, spatial descriptor]
 related: [guides/procedural-material, guides/composable-learning, patterns/material-composition, patterns/material-gpu-compute, verification/material-reconstruction]
 guideRefs: [rendering/material#observe, rendering/material#iterate]
 tests: [tests/spatial-analysis/p0/profile.test.ts, tests/spatial-analysis/conditional/analysis.test.ts, tests/spatial-analysis/refinement/scales.test.ts, tests/everlight-skill-material.test.mjs]
 ---
+
+## 텍스처 평가식 재사용
+
+`texture.profile()`은 기존 Spatial Analysis의 선언을 반환한다. `analysis.request`로 필요한 항목을 고르고 컴파일한 다음 `texture.bind(plan, observation)`으로 필요한 채널만 연결한다. 반환된 `state`가 `need`이면 `slot`과 `reason`을 확인한다. 직접 정한 슬롯과 영역 입력은 `analysis.execute`에 직접 연결한다.
+
+- 분포와 패턴은 `brightness`, `elevation`, `finish`, `direction`, `detail`, `relief`, `colorSeam`, `heightSeam`을 쓴다. 앞 세 항목은 평균과 분산 등 모멘트, `detail`과 `relief`는 휘도와 높이의 스펙트럼 대역이다. `colorSeam`은 선형 휘도만 본다. 같은 밝기의 다른 색은 별도로 확인한다.
+- `heightRoughness`, `heightLuma`, `roughnessLuma`는 세 채널을 쌍으로 묶는다. 평균이 맞더라도 상관의 부호가 다르면 마스크 연결을 확인한다. 상수 채널이나 표본 부족으로 정의되지 않는 상관은 결측으로 남긴다.
+- `analysis.profile({ ...texture.profile().outputs, ...추가식 })`으로 재합성한다. 스펙트럼과 방향 분포는 값 하나로 판단하지 말고 분포 거리도 확인한다. [실행 시편](../../scripts/texture.mjs)의 `compare`는 높이와 휘도의 세 대역 잔차를 별도로 반환한다.
 
 ## 입력부터 맞추기
 

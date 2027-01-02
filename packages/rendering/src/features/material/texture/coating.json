@@ -1,0 +1,2328 @@
+{
+  "warpedFlakes@1": {
+    "inputs": {
+      "cellSizeM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.02,
+        "max": 0.5,
+        "default": 0.145
+      },
+      "cellSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 40
+      },
+      "warpXSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 38
+      },
+      "warpYSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 39
+      },
+      "warpXM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0,
+        "max": 0.2,
+        "default": 0.03
+      },
+      "warpYM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0,
+        "max": 0.2,
+        "default": 0.022
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "point@1",
+          "options": {
+            "as": "world",
+            "space": "world"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "warpX",
+            "sizeM": 0.085,
+            "seed": {
+              "arg": "warpXSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 2,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "warpY",
+            "sizeM": 0.085,
+            "seed": {
+              "arg": "warpYSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 2,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "dx",
+            "scaleM": {
+              "arg": "warpXM"
+            },
+            "from": {
+              "ref": "warpX"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "dy",
+            "scaleM": {
+              "arg": "warpYM"
+            },
+            "from": {
+              "ref": "warpY"
+            }
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "warped",
+            "offsetM": [
+              {
+                "ref": "dx"
+              },
+              {
+                "ref": "dy"
+              },
+              0
+            ],
+            "at": {
+              "ref": "world"
+            }
+          }
+        },
+        {
+          "use": "cells@1",
+          "options": {
+            "as": "flakes",
+            "sizeM": {
+              "arg": "cellSizeM"
+            },
+            "seed": {
+              "arg": "cellSeed"
+            },
+            "salt": 0,
+            "jitter": 1,
+            "at": {
+              "ref": "warped"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "flakes.edge": {
+        "ref": "flakes",
+        "port": "edge"
+      },
+      "flakes.random": {
+        "ref": "flakes",
+        "port": "random"
+      }
+    }
+  },
+  "exposureIslands@1": {
+    "inputs": {
+      "detailSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 49
+      },
+      "detailSizeM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 0.5,
+        "default": 0.026
+      },
+      "thresholdLow": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": -1,
+        "max": 1,
+        "default": 0.56
+      },
+      "thresholdHigh": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": -1,
+        "max": 1,
+        "default": 0.6
+      },
+      "flakeGeometry.flakes.random": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "breaks": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "chipFine",
+            "sizeM": {
+              "arg": "detailSizeM"
+            },
+            "seed": {
+              "arg": "detailSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "chipFineAmount",
+            "op": "multiply",
+            "right": 0.035,
+            "left": {
+              "ref": "chipFine"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "cellVariation",
+            "op": "subtract",
+            "right": 0.5,
+            "left": {
+              "arg": "flakeGeometry.flakes.random"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "cellVariationAmount",
+            "op": "multiply",
+            "right": 0.16,
+            "left": {
+              "ref": "cellVariation"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "chipBase",
+            "op": "add",
+            "right": {
+              "ref": "chipFineAmount"
+            },
+            "left": {
+              "arg": "breaks"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "chipField",
+            "op": "add",
+            "right": {
+              "ref": "cellVariationAmount"
+            },
+            "left": {
+              "ref": "chipBase"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "chosen",
+            "low": {
+              "arg": "thresholdLow"
+            },
+            "high": {
+              "arg": "thresholdHigh"
+            },
+            "from": {
+              "ref": "chipField"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "peel",
+            "op": "multiply",
+            "right": 1,
+            "left": {
+              "ref": "chosen"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "peel": {
+        "ref": "peel"
+      }
+    }
+  },
+  "paintCracks@1": {
+    "inputs": {
+      "narrow": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0.001,
+        "max": 0.2,
+        "default": 0.01
+      },
+      "wide": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0.001,
+        "max": 0.2,
+        "default": 0.024
+      },
+      "fineStrength": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.23
+      },
+      "broadStrength": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.73
+      },
+      "breaks": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "flakeGeometry.flakes.edge": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "fade",
+            "source": [-0.18, 0.32],
+            "target": [0.03, 0.85],
+            "from": {
+              "arg": "breaks"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "thinLine",
+            "low": {
+              "arg": "narrow"
+            },
+            "high": 0,
+            "from": {
+              "arg": "flakeGeometry.flakes.edge"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "wideLine",
+            "low": {
+              "arg": "wide"
+            },
+            "high": 0,
+            "from": {
+              "arg": "flakeGeometry.flakes.edge"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "fadedLine",
+            "op": "multiply",
+            "right": {
+              "ref": "fade"
+            },
+            "left": {
+              "ref": "wideLine"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "fineLine",
+            "op": "multiply",
+            "right": {
+              "arg": "fineStrength"
+            },
+            "left": {
+              "ref": "thinLine"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "wideDepth",
+            "op": "multiply",
+            "right": {
+              "arg": "broadStrength"
+            },
+            "left": {
+              "ref": "fadedLine"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "cracks",
+            "op": "maximum",
+            "right": {
+              "ref": "wideDepth"
+            },
+            "left": {
+              "ref": "fineLine"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "cracks": {
+        "ref": "cracks"
+      }
+    }
+  },
+  "paintRelief@1": {
+    "inputs": {
+      "fineSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 46
+      },
+      "fineSizeM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 0.5,
+        "default": 0.009
+      },
+      "midSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 47
+      },
+      "midSizeM": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.045
+      },
+      "plasterSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 50
+      },
+      "plasterAmplitude": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.55
+      },
+      "fineAmplitude": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.22
+      },
+      "crackDepth": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.11
+      },
+      "peelDepth": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.14
+      },
+      "crackGeometry.cracks": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "exposure.peel": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "plasterFine",
+            "sizeM": 0.009,
+            "seed": {
+              "arg": "plasterSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "fineRelief",
+            "sizeM": {
+              "arg": "fineSizeM"
+            },
+            "seed": {
+              "arg": "fineSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "midRelief",
+            "sizeM": {
+              "arg": "midSizeM"
+            },
+            "seed": {
+              "arg": "midSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "fineAmount",
+            "op": "multiply",
+            "right": {
+              "arg": "fineAmplitude"
+            },
+            "left": {
+              "ref": "fineRelief"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "midAmount",
+            "op": "multiply",
+            "right": 0.06,
+            "left": {
+              "ref": "midRelief"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "baseRelief",
+            "op": "add",
+            "right": {
+              "ref": "midAmount"
+            },
+            "left": {
+              "ref": "fineAmount"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "baseLevel",
+            "op": "add",
+            "right": 0.765,
+            "left": {
+              "ref": "baseRelief"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "crackRelief",
+            "op": "multiply",
+            "right": {
+              "arg": "crackDepth"
+            },
+            "left": {
+              "arg": "crackGeometry.cracks"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "afterCracks",
+            "op": "subtract",
+            "right": {
+              "ref": "crackRelief"
+            },
+            "left": {
+              "ref": "baseLevel"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "plasterReliefMask",
+            "op": "multiply",
+            "right": {
+              "arg": "exposure.peel"
+            },
+            "left": {
+              "ref": "plasterFine"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "plasterRelief",
+            "op": "multiply",
+            "right": {
+              "arg": "plasterAmplitude"
+            },
+            "left": {
+              "ref": "plasterReliefMask"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "rubbleLevel",
+            "op": "add",
+            "right": {
+              "ref": "plasterRelief"
+            },
+            "left": {
+              "ref": "afterCracks"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "peelRelief",
+            "op": "multiply",
+            "right": {
+              "arg": "peelDepth"
+            },
+            "left": {
+              "arg": "exposure.peel"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "relief",
+            "op": "subtract",
+            "right": {
+              "ref": "peelRelief"
+            },
+            "left": {
+              "ref": "rubbleLevel"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "relief": {
+        "ref": "relief"
+      }
+    }
+  },
+  "porousOcclusion@1": {
+    "inputs": {
+      "seed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 51
+      },
+      "poreSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999900,
+        "default": 52
+      },
+      "crackDarkness": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.17
+      },
+      "patchDarkness": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.1
+      },
+      "poreVariation": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.4
+      },
+      "crackGeometry.cracks": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "exposure.peel": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "ambientVariation",
+            "sizeM": 0.022,
+            "seed": {
+              "arg": "seed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "ambientPores",
+            "sizeM": 0.012,
+            "seed": {
+              "arg": "poreSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "aoBase",
+            "source": [-0.5, 0.5],
+            "target": [0.76, 0.97],
+            "from": {
+              "ref": "ambientVariation"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "occludeCrack",
+            "op": "multiply",
+            "right": {
+              "arg": "crackDarkness"
+            },
+            "left": {
+              "arg": "crackGeometry.cracks"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "ao1",
+            "op": "subtract",
+            "right": {
+              "ref": "occludeCrack"
+            },
+            "left": {
+              "ref": "aoBase"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "occludePeel",
+            "op": "multiply",
+            "right": {
+              "arg": "patchDarkness"
+            },
+            "left": {
+              "arg": "exposure.peel"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "ao2",
+            "op": "subtract",
+            "right": {
+              "ref": "occludePeel"
+            },
+            "left": {
+              "ref": "ao1"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "aoPoreMask",
+            "op": "multiply",
+            "right": {
+              "arg": "exposure.peel"
+            },
+            "left": {
+              "ref": "ambientPores"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "aoGrain",
+            "op": "multiply",
+            "right": {
+              "arg": "poreVariation"
+            },
+            "left": {
+              "ref": "aoPoreMask"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "aoRaw",
+            "op": "add",
+            "right": {
+              "ref": "aoGrain"
+            },
+            "left": {
+              "ref": "ao2"
+            }
+          }
+        },
+        {
+          "use": "remap@1",
+          "options": {
+            "as": "occlusion",
+            "source": [0, 1],
+            "target": [0, 1],
+            "from": {
+              "ref": "aoRaw"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "occlusion": {
+        "ref": "occlusion"
+      }
+    }
+  },
+  "porousRoughness@1": {
+    "inputs": {
+      "heightResponse": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": -1,
+        "max": 0,
+        "default": -0.027
+      },
+      "independentVariation": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.005
+      },
+      "patchResponse": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.02
+      },
+      "reliefFunction.relief": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "paintToneFunction.colorVariation": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "exposure.peel": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughResponse",
+            "op": "multiply",
+            "right": {
+              "arg": "heightResponse"
+            },
+            "left": {
+              "arg": "reliefFunction.relief"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughLevel",
+            "op": "add",
+            "right": 0.8581,
+            "left": {
+              "ref": "roughResponse"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughNoise",
+            "op": "multiply",
+            "right": {
+              "arg": "independentVariation"
+            },
+            "left": {
+              "arg": "paintToneFunction.colorVariation"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughNoisy",
+            "op": "add",
+            "right": {
+              "ref": "roughNoise"
+            },
+            "left": {
+              "ref": "roughLevel"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "peelRough",
+            "op": "multiply",
+            "right": 0.003,
+            "left": {
+              "arg": "exposure.peel"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughPre",
+            "op": "add",
+            "right": {
+              "ref": "peelRough"
+            },
+            "left": {
+              "ref": "roughNoisy"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughDeviation",
+            "op": "subtract",
+            "right": {
+              "arg": "reliefFunction.relief"
+            },
+            "left": 0.61
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughPatchMask",
+            "op": "multiply",
+            "right": {
+              "arg": "exposure.peel"
+            },
+            "left": {
+              "ref": "roughDeviation"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughPatch",
+            "op": "multiply",
+            "right": {
+              "arg": "patchResponse"
+            },
+            "left": {
+              "ref": "roughPatchMask"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "roughness",
+            "op": "add",
+            "right": {
+              "ref": "roughPatch"
+            },
+            "left": {
+              "ref": "roughPre"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "roughness": {
+        "ref": "roughness"
+      }
+    }
+  },
+  "weatherFields@1": {
+    "inputs": {
+      "weatherSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 416
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "exposure",
+            "scale": [1, -1],
+            "angle": 0,
+            "offsetM": [-0.249, 0.18]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "strain",
+            "sizeM": 0.54,
+            "seed": {
+              "arg": "weatherSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.52,
+            "lacunarity": 2,
+            "basis": "simplex",
+            "at": {
+              "ref": "exposure"
+            }
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "weather",
+            "sizeM": 0.13,
+            "seed": 419,
+            "seedOffset": 0,
+            "octaves": 4,
+            "gain": 0.61,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "across",
+            "axis": "x",
+            "scaleM": 0.9
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "up",
+            "axis": "y",
+            "scaleM": 0.9
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n12",
+            "op": "multiply",
+            "right": {
+              "ref": "across"
+            },
+            "left": {
+              "ref": "across"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n13",
+            "op": "multiply",
+            "right": {
+              "ref": "up"
+            },
+            "left": {
+              "ref": "up"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n14",
+            "op": "maximum",
+            "right": {
+              "ref": "n13"
+            },
+            "left": {
+              "ref": "n12"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "interior",
+            "low": 1,
+            "high": 0.76,
+            "from": {
+              "ref": "n14"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n16",
+            "low": 0.02,
+            "high": 0.68,
+            "from": {
+              "ref": "across"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n17",
+            "low": -0.68,
+            "high": 0.31,
+            "from": {
+              "ref": "up"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "damp",
+            "op": "multiply",
+            "right": {
+              "ref": "n17"
+            },
+            "left": {
+              "ref": "n16"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n19",
+            "op": "multiply",
+            "right": {
+              "ref": "strain"
+            },
+            "left": 0.93
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n20",
+            "op": "multiply",
+            "right": {
+              "ref": "weather"
+            },
+            "left": 0.46
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n21",
+            "op": "multiply",
+            "right": {
+              "ref": "up"
+            },
+            "left": 0.046
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n22",
+            "op": "subtract",
+            "right": {
+              "ref": "interior"
+            },
+            "left": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n23",
+            "op": "multiply",
+            "right": {
+              "ref": "n22"
+            },
+            "left": -0.61
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n24",
+            "op": "multiply",
+            "right": {
+              "ref": "damp"
+            },
+            "left": 0.26
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n25",
+            "op": "add",
+            "right": {
+              "ref": "n20"
+            },
+            "left": {
+              "ref": "n19"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n26",
+            "op": "add",
+            "right": {
+              "ref": "n21"
+            },
+            "left": {
+              "ref": "n25"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n27",
+            "op": "add",
+            "right": {
+              "ref": "n23"
+            },
+            "left": {
+              "ref": "n26"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n28",
+            "op": "add",
+            "right": 0.026,
+            "left": {
+              "ref": "n27"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "damage",
+            "op": "add",
+            "right": {
+              "ref": "n24"
+            },
+            "left": {
+              "ref": "n28"
+            }
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "sand",
+            "sizeM": 0.0048,
+            "seed": 422,
+            "seedOffset": 0,
+            "octaves": 1,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "lime",
+            "sizeM": 0.078,
+            "seed": 430,
+            "seedOffset": 0,
+            "octaves": 5,
+            "gain": 0.75,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "mottle",
+            "sizeM": 0.22,
+            "seed": 436,
+            "seedOffset": 0,
+            "octaves": 4,
+            "gain": 0.62,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "pores",
+            "sizeM": 0.00365,
+            "seed": 440,
+            "seedOffset": 0,
+            "octaves": 1,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "blisters",
+            "sizeM": 0.028,
+            "seed": 443,
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.63,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "damage": {
+        "ref": "damage"
+      },
+      "interior": {
+        "ref": "interior"
+      },
+      "weather": {
+        "ref": "weather"
+      },
+      "strain": {
+        "ref": "strain"
+      },
+      "blisters": {
+        "ref": "blisters"
+      },
+      "sand": {
+        "ref": "sand"
+      },
+      "mottle": {
+        "ref": "mottle"
+      },
+      "lime": {
+        "ref": "lime"
+      },
+      "damp": {
+        "ref": "damp"
+      },
+      "pores": {
+        "ref": "pores"
+      },
+      "up": {
+        "ref": "up"
+      }
+    }
+  },
+  "brittleFilm@1": {
+    "inputs": {
+      "cellSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 412
+      },
+      "jitter": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1,
+        "default": 0.725
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "aspect",
+            "scale": [-1.14, 0.807],
+            "angle": 0.03,
+            "offsetM": [-0.028, -0.289]
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "shiftX",
+            "sizeM": 0.143,
+            "seed": 405,
+            "seedOffset": 0,
+            "octaves": 6,
+            "gain": 0.58,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n2",
+            "scaleM": 0.0183,
+            "from": {
+              "ref": "shiftX"
+            }
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "shiftY",
+            "sizeM": 0.143,
+            "seed": 410,
+            "seedOffset": 0,
+            "octaves": 6,
+            "gain": 0.58,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "n4",
+            "scaleM": 0.0183,
+            "from": {
+              "ref": "shiftY"
+            }
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "distorted",
+            "offsetM": [
+              {
+                "ref": "n2"
+              },
+              {
+                "ref": "n4"
+              },
+              0.083
+            ],
+            "at": {
+              "ref": "aspect"
+            }
+          }
+        },
+        {
+          "use": "cells@1",
+          "options": {
+            "as": "plate",
+            "sizeM": 0.166,
+            "seed": {
+              "arg": "cellSeed"
+            },
+            "salt": 0,
+            "jitter": {
+              "arg": "jitter"
+            },
+            "at": {
+              "ref": "distorted"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "plate.random": {
+        "ref": "plate",
+        "port": "random"
+      },
+      "plate.edge": {
+        "ref": "plate",
+        "port": "edge"
+      }
+    }
+  },
+  "paintLoss@1": {
+    "inputs": {
+      "onset": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 0.8,
+        "default": 0.364
+      },
+      "weatherFields.damage": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "weatherFields.interior": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "brittleFilm.plate.random": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "weatherFields.weather": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "weatherFields.strain": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "weatherFields.blisters": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "weatherFields.sand": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "brittleFilm.plate.edge": {
+        "kind": "field",
+        "unit": "ratio"
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "activity",
+            "low": -0.52,
+            "high": 0.44,
+            "from": {
+              "arg": "weatherFields.damage"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "flaked",
+            "low": {
+              "arg": "onset"
+            },
+            "high": 0.954,
+            "from": {
+              "arg": "weatherFields.damage"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n37",
+            "low": 0.12,
+            "high": 0.36,
+            "from": {
+              "arg": "weatherFields.interior"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "missing",
+            "low": 0.028,
+            "high": 0.027999,
+            "from": {
+              "arg": "brittleFilm.plate.random"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n39",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.weather"
+            },
+            "left": 0.73
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n40",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.strain"
+            },
+            "left": 0.31
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n41",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.blisters"
+            },
+            "left": 0.18
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n42",
+            "op": "add",
+            "right": {
+              "ref": "n40"
+            },
+            "left": {
+              "ref": "n39"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n43",
+            "op": "add",
+            "right": {
+              "ref": "n41"
+            },
+            "left": {
+              "ref": "n42"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n44",
+            "low": -0.476,
+            "high": -0.44,
+            "from": {
+              "ref": "n43"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n45",
+            "op": "multiply",
+            "right": {
+              "ref": "missing"
+            },
+            "left": {
+              "ref": "n37"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "detached",
+            "op": "multiply",
+            "right": {
+              "ref": "n44"
+            },
+            "left": {
+              "ref": "n45"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n47",
+            "op": "multiply",
+            "right": {
+              "ref": "activity"
+            },
+            "left": 0.0116
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n48",
+            "op": "multiply",
+            "right": {
+              "ref": "flaked"
+            },
+            "left": 0.102
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n49",
+            "low": 0.693,
+            "high": 1.018,
+            "from": {
+              "arg": "weatherFields.damage"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n50",
+            "op": "multiply",
+            "right": {
+              "ref": "n49"
+            },
+            "left": 0.171
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n51",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.sand"
+            },
+            "left": 0.003
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n52",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.blisters"
+            },
+            "left": 0.008
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n53",
+            "op": "add",
+            "right": {
+              "ref": "n47"
+            },
+            "left": -0.0029
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n54",
+            "op": "add",
+            "right": {
+              "ref": "n48"
+            },
+            "left": {
+              "ref": "n53"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n55",
+            "op": "add",
+            "right": {
+              "ref": "n50"
+            },
+            "left": {
+              "ref": "n54"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n56",
+            "op": "add",
+            "right": {
+              "ref": "n51"
+            },
+            "left": {
+              "ref": "n55"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "aperture",
+            "op": "add",
+            "right": {
+              "ref": "n52"
+            },
+            "left": {
+              "ref": "n56"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "signed",
+            "op": "subtract",
+            "right": {
+              "ref": "aperture"
+            },
+            "left": {
+              "arg": "brittleFilm.plate.edge"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "split",
+            "low": 0.007,
+            "high": -0.007,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "exposed",
+            "op": "maximum",
+            "right": {
+              "ref": "split"
+            },
+            "left": {
+              "ref": "detached"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "shoulder",
+            "low": 0.049,
+            "high": -0.006,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n62",
+            "op": "subtract",
+            "right": {
+              "ref": "detached"
+            },
+            "left": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n63",
+            "op": "multiply",
+            "right": {
+              "ref": "activity"
+            },
+            "left": 0.74
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n64",
+            "op": "add",
+            "right": {
+              "ref": "n63"
+            },
+            "left": 0.18
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n65",
+            "op": "multiply",
+            "right": {
+              "ref": "n62"
+            },
+            "left": {
+              "ref": "shoulder"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "ridge",
+            "op": "multiply",
+            "right": {
+              "ref": "n64"
+            },
+            "left": {
+              "ref": "n65"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n67",
+            "low": 0.018,
+            "high": -0.004,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n68",
+            "op": "subtract",
+            "right": {
+              "ref": "detached"
+            },
+            "left": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n69",
+            "op": "multiply",
+            "right": {
+              "ref": "activity"
+            },
+            "left": 0.75
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n70",
+            "op": "add",
+            "right": {
+              "ref": "n69"
+            },
+            "left": 0.25
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n71",
+            "op": "multiply",
+            "right": {
+              "ref": "n68"
+            },
+            "left": {
+              "ref": "n67"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "hair",
+            "op": "multiply",
+            "right": {
+              "ref": "n70"
+            },
+            "left": {
+              "ref": "n71"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n73",
+            "op": "subtract",
+            "right": {
+              "ref": "detached"
+            },
+            "left": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "gap",
+            "op": "multiply",
+            "right": {
+              "ref": "n73"
+            },
+            "left": {
+              "ref": "split"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n75",
+            "low": -0.012,
+            "high": 0.018,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n76",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.weather"
+            },
+            "left": 1.09
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n77",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.blisters"
+            },
+            "left": 0.56
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n78",
+            "op": "multiply",
+            "right": {
+              "arg": "weatherFields.strain"
+            },
+            "left": 0.59
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n79",
+            "op": "add",
+            "right": {
+              "ref": "n76"
+            },
+            "left": 0.686
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n80",
+            "op": "add",
+            "right": {
+              "ref": "n77"
+            },
+            "left": {
+              "ref": "n79"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n81",
+            "op": "add",
+            "right": {
+              "ref": "n78"
+            },
+            "left": {
+              "ref": "n80"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n82",
+            "op": "multiply",
+            "right": {
+              "ref": "n75"
+            },
+            "left": {
+              "ref": "ridge"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "curl",
+            "op": "multiply",
+            "right": {
+              "ref": "n81"
+            },
+            "left": {
+              "ref": "n82"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n84",
+            "low": 0.014,
+            "high": -0.011,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n85",
+            "op": "subtract",
+            "right": {
+              "ref": "detached"
+            },
+            "left": 1
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "n86",
+            "low": -0.049,
+            "high": -0.003,
+            "from": {
+              "ref": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n87",
+            "op": "multiply",
+            "right": {
+              "ref": "n85"
+            },
+            "left": {
+              "ref": "n84"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "n88",
+            "op": "multiply",
+            "right": {
+              "ref": "activity"
+            },
+            "left": {
+              "ref": "n87"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "cavity",
+            "op": "multiply",
+            "right": {
+              "ref": "n86"
+            },
+            "left": {
+              "ref": "n88"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "ridge": {
+        "ref": "ridge"
+      },
+      "hair": {
+        "ref": "hair"
+      },
+      "curl": {
+        "ref": "curl"
+      },
+      "flaked": {
+        "ref": "flaked"
+      },
+      "cavity": {
+        "ref": "cavity"
+      },
+      "gap": {
+        "ref": "gap"
+      },
+      "exposed": {
+        "ref": "exposed"
+      },
+      "detached": {
+        "ref": "detached"
+      }
+    }
+  }
+}

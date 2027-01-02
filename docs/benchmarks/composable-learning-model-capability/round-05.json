@@ -1,0 +1,100 @@
+{
+  "round": "05",
+  "engineCommit": "56a04c38d487b13abd1633c90b7f51054c1b9f99",
+  "skillDigest": "5ff74e6b93b2ca64ff80d1894a36871d076da7cbf4912e4f8af2dddf0e6e4257",
+  "conditions": [
+    {
+      "id": "01",
+      "model": "gpt-6.1-terra",
+      "effort": "max"
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.3-astra",
+      "effort": "medium"
+    }
+  ],
+  "reference": {
+    "id": "forest_leaves_02",
+    "name": "Forest Leaves 02",
+    "extentM": [
+      3,
+      3
+    ],
+    "heightRangeM": 0.175,
+    "maps": [
+      {
+        "file": "forest_leaves_02_diffuse_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "09903abd88ae5a12932b79f03b0da15f7a952e9b43a4ad041eac31a3b925736d",
+        "channels": "sRGB",
+        "kind": "Diffuse",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_diffuse_1k.png"
+      },
+      {
+        "file": "forest_leaves_02_nor_gl_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "e7c093e4bb65ed46b441b77fbe84e84d26587b2ac6989c4ebc21539386524c0c",
+        "channels": "tangent XYZ Y up",
+        "kind": "nor_gl",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_nor_gl_1k.png"
+      },
+      {
+        "file": "forest_leaves_02_ao_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "b061de0801f72a3618f4a9f25595d58249bdc87d6b06dbb5a446a17db9a2c291",
+        "channels": "R",
+        "kind": "AO",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_ao_1k.png"
+      },
+      {
+        "file": "forest_leaves_02_rough_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "3b99db84fcd4d6a2035086de36e06d399a7ad1edcf214335ccd443edd998ad9b",
+        "channels": "R",
+        "kind": "Rough",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_rough_1k.png"
+      },
+      {
+        "file": "forest_leaves_02_disp_1k.png",
+        "side": 1024,
+        "bits": 16,
+        "sha256": "c5d626de38deda9fcbdb00f53f1898698bef11d264b8a2bdeb4fdcd42d399e90",
+        "channels": "R",
+        "kind": "Displacement",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_disp_1k.png"
+      }
+    ]
+  },
+  "budget": {
+    "runsPerCondition": 1,
+    "wallMinutesPerRun": 30,
+    "maxCandidatesIncludingInitial": 8,
+    "finalSubmissionsPerRun": 1,
+    "earlyStop": true
+  },
+  "evaluation": {
+    "primarySide": 512,
+    "additionalSides": [
+      256,
+      1024
+    ],
+    "primarySeed": "submitted",
+    "additionalSeedOffsetsAtPrimarySide": [
+      1,
+      2
+    ],
+    "samplesPerTexel": 1,
+    "lights": [
+      "diffuse",
+      "directional",
+      "hdri"
+    ]
+  },
+  "evaluationDigest": "548e5996213c05a194f6dcd00c76b19f5f46a9b9ce646a9dea226431c3cdc535",
+  "taskDigest": "1fe7f265786162d1e1970197c65d1a47c9d63a2062c3df959e91f0185b0464a3"
+}

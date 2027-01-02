@@ -1,0 +1,2597 @@
+{
+  "mossCushions@1": {
+    "inputs": {
+      "habitatSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 75
+      },
+      "habitatScale": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1000,
+        "default": 0.65
+      },
+      "cellSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 76
+      },
+      "cellScale": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1000,
+        "default": 0.24
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "moss_habitat",
+            "sizeM": {
+              "arg": "habitatScale"
+            },
+            "seed": {
+              "arg": "habitatSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "moss_region",
+            "low": -0.1,
+            "high": 0.1,
+            "from": {
+              "ref": "moss_habitat"
+            }
+          }
+        },
+        {
+          "use": "cells@1",
+          "options": {
+            "as": "moss_cells",
+            "sizeM": {
+              "arg": "cellScale"
+            },
+            "seed": {
+              "arg": "cellSeed"
+            },
+            "salt": 0,
+            "jitter": 1
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "cushion_shape",
+            "low": 0.75,
+            "high": 0.52,
+            "from": {
+              "ref": "moss_cells",
+              "port": "distance"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "moss_cover",
+            "op": "multiply",
+            "right": {
+              "ref": "cushion_shape"
+            },
+            "left": {
+              "ref": "moss_region"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "moss_cover": {
+        "ref": "moss_cover"
+      },
+      "moss_cells.edge": {
+        "ref": "moss_cells",
+        "port": "edge"
+      }
+    }
+  },
+  "leafLitter@1": {
+    "inputs": {
+      "habitatSeed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 87
+      },
+      "habitatScale": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1000,
+        "default": 0.7
+      },
+      "seed0": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 93
+      },
+      "angle0": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 0.1
+      },
+      "leafLength0": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth0": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      },
+      "seed1": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 94
+      },
+      "angle1": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 0.58
+      },
+      "leafLength1": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth1": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      },
+      "seed2": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 95
+      },
+      "angle2": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 1.05
+      },
+      "leafLength2": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth2": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      },
+      "seed3": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 96
+      },
+      "angle3": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 1.53
+      },
+      "leafLength3": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth3": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      },
+      "seed4": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 97
+      },
+      "angle4": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 2.06
+      },
+      "leafLength4": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth4": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      },
+      "seed5": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 1000000,
+        "default": 98
+      },
+      "angle5": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7,
+        "default": 2.58
+      },
+      "leafLength5": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.052
+      },
+      "leafWidth5": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.001,
+        "max": 1,
+        "default": 0.023
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf0angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle0"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf0tiles",
+            "seed": {
+              "arg": "seed0"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf0angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf0shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength0"
+            },
+            "heightM": {
+              "arg": "leafWidth0"
+            },
+            "at": {
+              "ref": "leaf0tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf0edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf0shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf0present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf0tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf0veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf0tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf0veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf0veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf0veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf0present"
+            },
+            "left": {
+              "ref": "leaf0veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf0mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf0present"
+            },
+            "left": {
+              "ref": "leaf0edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf1angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle1"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf1tiles",
+            "seed": {
+              "arg": "seed1"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf1angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf1shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength1"
+            },
+            "heightM": {
+              "arg": "leafWidth1"
+            },
+            "at": {
+              "ref": "leaf1tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf1edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf1shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf1present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf1tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf1veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf1tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf1veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf1veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf1veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf1present"
+            },
+            "left": {
+              "ref": "leaf1veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf1veinJoin",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf1veinMask"
+            },
+            "left": {
+              "ref": "leaf0veinMask"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf1mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf1present"
+            },
+            "left": {
+              "ref": "leaf1edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf2angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle2"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf2tiles",
+            "seed": {
+              "arg": "seed2"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf2angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf2shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength2"
+            },
+            "heightM": {
+              "arg": "leafWidth2"
+            },
+            "at": {
+              "ref": "leaf2tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf2edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf2shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf2present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf2tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf2veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf2tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf2veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf2veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf2veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf2present"
+            },
+            "left": {
+              "ref": "leaf2veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf2veinJoin",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf2veinMask"
+            },
+            "left": {
+              "ref": "leaf1veinJoin"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf2mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf2present"
+            },
+            "left": {
+              "ref": "leaf2edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf3angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle3"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf3tiles",
+            "seed": {
+              "arg": "seed3"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf3angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf3shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength3"
+            },
+            "heightM": {
+              "arg": "leafWidth3"
+            },
+            "at": {
+              "ref": "leaf3tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf3edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf3shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf3present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf3tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf3veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf3tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf3veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf3veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf3veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf3present"
+            },
+            "left": {
+              "ref": "leaf3veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf3veinJoin",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf3veinMask"
+            },
+            "left": {
+              "ref": "leaf2veinJoin"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf3mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf3present"
+            },
+            "left": {
+              "ref": "leaf3edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf4angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle4"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf4tiles",
+            "seed": {
+              "arg": "seed4"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf4angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf4shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength4"
+            },
+            "heightM": {
+              "arg": "leafWidth4"
+            },
+            "at": {
+              "ref": "leaf4tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf4edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf4shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf4present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf4tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf4veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf4tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf4veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf4veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf4veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf4present"
+            },
+            "left": {
+              "ref": "leaf4veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf4veinJoin",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf4veinMask"
+            },
+            "left": {
+              "ref": "leaf3veinJoin"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf4mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf4present"
+            },
+            "left": {
+              "ref": "leaf4edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "leaf5angle",
+            "scale": [1, 1],
+            "angle": {
+              "arg": "angle5"
+            },
+            "offsetM": [0, 0]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "leaf5tiles",
+            "seed": {
+              "arg": "seed5"
+            },
+            "widthM": 0.105,
+            "heightM": 0.105,
+            "jitter": 0.72,
+            "variation": 0.6,
+            "at": {
+              "ref": "leaf5angle"
+            }
+          }
+        },
+        {
+          "use": "shape@1",
+          "options": {
+            "as": "leaf5shape",
+            "shape": "hexagon",
+            "centerM": [0, 0],
+            "widthM": {
+              "arg": "leafLength5"
+            },
+            "heightM": {
+              "arg": "leafWidth5"
+            },
+            "at": {
+              "ref": "leaf5tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf5edge",
+            "rangeM": [-0.0007, 0.0007],
+            "from": {
+              "ref": "leaf5shape",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "leaf5present",
+            "low": 0.3,
+            "high": 0.32,
+            "from": {
+              "ref": "leaf5tiles",
+              "port": "cellId"
+            }
+          }
+        },
+        {
+          "use": "path@1",
+          "options": {
+            "as": "leaf5veinPath",
+            "pointsM": [
+              [-0.022, 0],
+              [0, 0.0006],
+              [0.022, 0]
+            ],
+            "widthM": 0.0015,
+            "at": {
+              "ref": "leaf5tiles",
+              "port": "point"
+            }
+          }
+        },
+        {
+          "use": "edgeBand@1",
+          "options": {
+            "as": "leaf5veinEdge",
+            "rangeM": [-0.0004, 0.0004],
+            "from": {
+              "ref": "leaf5veinPath",
+              "port": "signed"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf5veinMask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf5present"
+            },
+            "left": {
+              "ref": "leaf5veinEdge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf5veinJoin",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf5veinMask"
+            },
+            "left": {
+              "ref": "leaf4veinJoin"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf5mask",
+            "op": "multiply",
+            "right": {
+              "ref": "leaf5present"
+            },
+            "left": {
+              "ref": "leaf5edge",
+              "port": "value"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leafjoin1",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf1mask"
+            },
+            "left": {
+              "ref": "leaf0mask"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leafjoin2",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf2mask"
+            },
+            "left": {
+              "ref": "leafjoin1"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leafjoin3",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf3mask"
+            },
+            "left": {
+              "ref": "leafjoin2"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leafjoin4",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf4mask"
+            },
+            "left": {
+              "ref": "leafjoin3"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leafjoin5",
+            "op": "maximum",
+            "right": {
+              "ref": "leaf5mask"
+            },
+            "left": {
+              "ref": "leafjoin4"
+            }
+          }
+        },
+        {
+          "use": "noise@1",
+          "options": {
+            "as": "litter_habitat",
+            "sizeM": {
+              "arg": "habitatScale"
+            },
+            "seed": {
+              "arg": "habitatSeed"
+            },
+            "seedOffset": 0,
+            "octaves": 3,
+            "gain": 0.5,
+            "lacunarity": 2,
+            "basis": "simplex"
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "litter_region",
+            "low": -0.16,
+            "high": 0.1,
+            "from": {
+              "ref": "litter_habitat"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "litter_cover",
+            "op": "multiply",
+            "right": {
+              "ref": "litter_region"
+            },
+            "left": {
+              "ref": "leafjoin5"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "leaf_vein_cover",
+            "op": "multiply",
+            "right": {
+              "ref": "litter_region"
+            },
+            "left": {
+              "ref": "leaf5veinJoin"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "litter_cover": {
+        "ref": "litter_cover"
+      },
+      "leaf_vein_cover": {
+        "ref": "leaf_vein_cover"
+      }
+    }
+  },
+  "loopChart@1": {
+    "inputs": {
+      "at": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "period": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.0001,
+        "max": 5
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "axis0",
+            "at": {
+              "arg": "at"
+            },
+            "axis": "x",
+            "scaleM": {
+              "arg": "period"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "axis1",
+            "at": {
+              "arg": "at"
+            },
+            "axis": "y",
+            "scaleM": {
+              "arg": "period"
+            }
+          }
+        },
+        {
+          "use": "curve@1",
+          "options": {
+            "as": "curve2",
+            "from": {
+              "ref": "axis0"
+            },
+            "points": [
+              [-0.5625, 0.060905959900277015],
+              [-0.5, -1.9490859162596877e-17],
+              [-0.4375, -0.060905959900277064],
+              [-0.375, -0.11253953951963827],
+              [-0.3125, -0.1470399944206007],
+              [-0.25, -0.15915494309189535],
+              [-0.1875, -0.1470399944206007],
+              [-0.125, -0.11253953951963826],
+              [-0.0625, -0.06090595990027704],
+              [0, 0],
+              [0.0625, 0.06090595990027704],
+              [0.125, 0.11253953951963826],
+              [0.1875, 0.1470399944206007],
+              [0.25, 0.15915494309189535],
+              [0.3125, 0.1470399944206007],
+              [0.375, 0.11253953951963827],
+              [0.4375, 0.060905959900277064],
+              [0.5, 1.9490859162596877e-17],
+              [0.5625, -0.060905959900277015]
+            ]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine3",
+            "op": "subtract",
+            "left": {
+              "ref": "curve2"
+            },
+            "right": {
+              "ref": "axis0"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "distance4",
+            "from": {
+              "ref": "combine3"
+            },
+            "scaleM": {
+              "arg": "period"
+            }
+          }
+        },
+        {
+          "use": "curve@1",
+          "options": {
+            "as": "curve5",
+            "from": {
+              "ref": "axis1"
+            },
+            "points": [
+              [-0.5625, 0.060905959900277015],
+              [-0.5, -1.9490859162596877e-17],
+              [-0.4375, -0.060905959900277064],
+              [-0.375, -0.11253953951963827],
+              [-0.3125, -0.1470399944206007],
+              [-0.25, -0.15915494309189535],
+              [-0.1875, -0.1470399944206007],
+              [-0.125, -0.11253953951963826],
+              [-0.0625, -0.06090595990027704],
+              [0, 0],
+              [0.0625, 0.06090595990027704],
+              [0.125, 0.11253953951963826],
+              [0.1875, 0.1470399944206007],
+              [0.25, 0.15915494309189535],
+              [0.3125, 0.1470399944206007],
+              [0.375, 0.11253953951963827],
+              [0.4375, 0.060905959900277064],
+              [0.5, 1.9490859162596877e-17],
+              [0.5625, -0.060905959900277015]
+            ]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine6",
+            "op": "subtract",
+            "left": {
+              "ref": "curve5"
+            },
+            "right": {
+              "ref": "axis1"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "distance7",
+            "from": {
+              "ref": "combine6"
+            },
+            "scaleM": {
+              "arg": "period"
+            }
+          }
+        },
+        {
+          "use": "curve@1",
+          "options": {
+            "as": "curve8",
+            "from": {
+              "ref": "axis0"
+            },
+            "points": [
+              [-0.5625, -0.1470399944206007],
+              [-0.5, -0.15915494309189535],
+              [-0.4375, -0.1470399944206007],
+              [-0.375, -0.11253953951963826],
+              [-0.3125, -0.06090595990027704],
+              [-0.25, 0],
+              [-0.1875, 0.06090595990027704],
+              [-0.125, 0.11253953951963826],
+              [-0.0625, 0.1470399944206007],
+              [0, 0.15915494309189535],
+              [0.0625, 0.1470399944206007],
+              [0.125, 0.11253953951963827],
+              [0.1875, 0.060905959900277064],
+              [0.25, 1.9490859162596877e-17],
+              [0.3125, -0.060905959900277015],
+              [0.375, -0.11253953951963826],
+              [0.4375, -0.14703999442060067],
+              [0.5, -0.15915494309189535],
+              [0.5625, -0.1470399944206007]
+            ]
+          }
+        },
+        {
+          "use": "curve@1",
+          "options": {
+            "as": "curve9",
+            "from": {
+              "ref": "axis1"
+            },
+            "points": [
+              [-0.5625, -0.1470399944206007],
+              [-0.5, -0.15915494309189535],
+              [-0.4375, -0.1470399944206007],
+              [-0.375, -0.11253953951963826],
+              [-0.3125, -0.06090595990027704],
+              [-0.25, 0],
+              [-0.1875, 0.06090595990027704],
+              [-0.125, 0.11253953951963826],
+              [-0.0625, 0.1470399944206007],
+              [0, 0.15915494309189535],
+              [0.0625, 0.1470399944206007],
+              [0.125, 0.11253953951963827],
+              [0.1875, 0.060905959900277064],
+              [0.25, 1.9490859162596877e-17],
+              [0.3125, -0.060905959900277015],
+              [0.375, -0.11253953951963826],
+              [0.4375, -0.14703999442060067],
+              [0.5, -0.15915494309189535],
+              [0.5625, -0.1470399944206007]
+            ]
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine10",
+            "op": "add",
+            "left": {
+              "ref": "curve8"
+            },
+            "right": {
+              "ref": "curve9"
+            }
+          }
+        },
+        {
+          "use": "distance@1",
+          "options": {
+            "as": "distance11",
+            "from": {
+              "ref": "combine10"
+            },
+            "scaleM": {
+              "arg": "period"
+            }
+          }
+        },
+        {
+          "use": "warp@1",
+          "options": {
+            "as": "warp12",
+            "at": {
+              "arg": "at"
+            },
+            "offsetM": [
+              {
+                "ref": "distance4"
+              },
+              {
+                "ref": "distance7"
+              },
+              {
+                "ref": "distance11"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "point": {
+        "ref": "warp12"
+      }
+    }
+  },
+  "litterFrame@1": {
+    "inputs": {
+      "at": {
+        "kind": "point",
+        "unit": "m"
+      },
+      "pitch": {
+        "kind": "number",
+        "unit": "m",
+        "min": 0.0001,
+        "max": 5
+      },
+      "seed": {
+        "kind": "number",
+        "unit": "seed",
+        "min": 0,
+        "max": 999999
+      },
+      "rotation": {
+        "kind": "number",
+        "unit": "rad",
+        "min": -7,
+        "max": 7
+      },
+      "dx": {
+        "kind": "number",
+        "unit": "m",
+        "min": -3,
+        "max": 3
+      },
+      "dy": {
+        "kind": "number",
+        "unit": "m",
+        "min": -3,
+        "max": 3
+      },
+      "jitter": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0,
+        "max": 1
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "transform@1",
+          "options": {
+            "as": "transform0",
+            "at": {
+              "arg": "at"
+            },
+            "scale": [1, 1],
+            "angle": {
+              "arg": "rotation"
+            },
+            "offsetM": [
+              {
+                "arg": "dx"
+              },
+              {
+                "arg": "dy"
+              }
+            ]
+          }
+        },
+        {
+          "use": "tileSampler@1",
+          "options": {
+            "as": "tileSampler1",
+            "at": {
+              "ref": "transform0"
+            },
+            "widthM": {
+              "arg": "pitch"
+            },
+            "heightM": {
+              "arg": "pitch"
+            },
+            "seed": {
+              "arg": "seed"
+            },
+            "jitter": {
+              "arg": "jitter"
+            },
+            "variation": 0.46
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine2",
+            "op": "multiply",
+            "left": {
+              "ref": "tileSampler1",
+              "port": "cellId"
+            },
+            "right": 2
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine3",
+            "op": "subtract",
+            "left": {
+              "ref": "combine2"
+            },
+            "right": 1
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "axis4",
+            "at": {
+              "ref": "tileSampler1",
+              "port": "point"
+            },
+            "axis": "x",
+            "scaleM": {
+              "arg": "pitch"
+            }
+          }
+        },
+        {
+          "use": "axis@1",
+          "options": {
+            "as": "axis5",
+            "at": {
+              "ref": "tileSampler1",
+              "port": "point"
+            },
+            "axis": "y",
+            "scaleM": {
+              "arg": "pitch"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine6",
+            "op": "multiply",
+            "left": {
+              "ref": "axis5"
+            },
+            "right": {
+              "ref": "combine3"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine7",
+            "op": "add",
+            "left": {
+              "ref": "axis4"
+            },
+            "right": {
+              "ref": "combine6"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine8",
+            "op": "multiply",
+            "left": {
+              "ref": "axis4"
+            },
+            "right": {
+              "ref": "combine3"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine9",
+            "op": "subtract",
+            "left": {
+              "ref": "axis5"
+            },
+            "right": {
+              "ref": "combine8"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "along": {
+        "ref": "combine7"
+      },
+      "across": {
+        "ref": "combine9"
+      },
+      "id": {
+        "ref": "tileSampler1",
+        "port": "cellId"
+      }
+    }
+  },
+  "curledBlade@1": {
+    "inputs": {
+      "along": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "across": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "id": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "fray": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "fold": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "halfWidth": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0.02,
+        "max": 0.3
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine0",
+            "op": "multiply",
+            "left": {
+              "arg": "along"
+            },
+            "right": 2.46
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine1",
+            "op": "multiply",
+            "left": {
+              "arg": "id"
+            },
+            "right": 2
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine2",
+            "op": "subtract",
+            "left": {
+              "ref": "combine1"
+            },
+            "right": 1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine3",
+            "op": "multiply",
+            "left": {
+              "ref": "combine2"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine4",
+            "op": "maximum",
+            "left": {
+              "ref": "combine2"
+            },
+            "right": {
+              "ref": "combine3"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine5",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": {
+              "ref": "combine0"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine6",
+            "op": "multiply",
+            "left": {
+              "ref": "combine4"
+            },
+            "right": 0.13
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine7",
+            "op": "subtract",
+            "left": {
+              "ref": "combine6"
+            },
+            "right": 0.062
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine8",
+            "op": "multiply",
+            "left": {
+              "ref": "combine5"
+            },
+            "right": {
+              "ref": "combine7"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine9",
+            "op": "multiply",
+            "left": {
+              "arg": "fray"
+            },
+            "right": 0.01
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine10",
+            "op": "add",
+            "left": {
+              "arg": "across"
+            },
+            "right": {
+              "ref": "combine8"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine11",
+            "op": "add",
+            "left": {
+              "ref": "combine10"
+            },
+            "right": {
+              "ref": "combine9"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine12",
+            "op": "divide",
+            "left": {
+              "ref": "combine11"
+            },
+            "right": {
+              "arg": "halfWidth"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine13",
+            "op": "multiply",
+            "left": {
+              "ref": "combine12"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine14",
+            "op": "maximum",
+            "left": {
+              "ref": "combine12"
+            },
+            "right": {
+              "ref": "combine13"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth15",
+            "from": {
+              "ref": "combine14"
+            },
+            "low": 0.22,
+            "high": 0.025
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine16",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": {
+              "ref": "combine0"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine17",
+            "op": "multiply",
+            "left": {
+              "ref": "combine12"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine18",
+            "op": "maximum",
+            "left": {
+              "ref": "combine12"
+            },
+            "right": {
+              "ref": "combine17"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine19",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": 0.28
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine20",
+            "op": "add",
+            "left": 1,
+            "right": {
+              "ref": "combine19"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine21",
+            "op": "multiply",
+            "left": {
+              "ref": "combine18"
+            },
+            "right": {
+              "ref": "combine20"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine22",
+            "op": "multiply",
+            "left": {
+              "arg": "fold"
+            },
+            "right": 0.118
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine23",
+            "op": "add",
+            "left": {
+              "ref": "combine16"
+            },
+            "right": {
+              "ref": "combine21"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine24",
+            "op": "add",
+            "left": {
+              "ref": "combine23"
+            },
+            "right": {
+              "ref": "combine22"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth25",
+            "from": {
+              "ref": "combine24"
+            },
+            "low": 1.045,
+            "high": 0.935
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine26",
+            "op": "multiply",
+            "left": {
+              "ref": "combine12"
+            },
+            "right": 0.28
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine27",
+            "op": "multiply",
+            "left": {
+              "ref": "smooth15"
+            },
+            "right": 0.265
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine28",
+            "op": "multiply",
+            "left": {
+              "arg": "fold"
+            },
+            "right": 0.205
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine29",
+            "op": "multiply",
+            "left": {
+              "ref": "combine4"
+            },
+            "right": 0.16
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine30",
+            "op": "add",
+            "left": {
+              "ref": "combine26"
+            },
+            "right": {
+              "ref": "combine27"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine31",
+            "op": "add",
+            "left": {
+              "ref": "combine30"
+            },
+            "right": {
+              "ref": "combine28"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine32",
+            "op": "add",
+            "left": {
+              "ref": "combine31"
+            },
+            "right": {
+              "ref": "combine29"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth33",
+            "from": {
+              "ref": "combine24"
+            },
+            "low": 1.39,
+            "high": -0.35
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine34",
+            "op": "multiply",
+            "left": {
+              "ref": "smooth33"
+            },
+            "right": 0.7
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine35",
+            "op": "multiply",
+            "left": {
+              "ref": "combine32"
+            },
+            "right": 0.52
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine36",
+            "op": "add",
+            "left": 0.26,
+            "right": {
+              "ref": "combine35"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine37",
+            "op": "multiply",
+            "left": {
+              "ref": "smooth25"
+            },
+            "right": {
+              "ref": "combine36"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine38",
+            "op": "add",
+            "left": {
+              "ref": "combine34"
+            },
+            "right": {
+              "ref": "combine37"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "cover": {
+        "ref": "smooth25"
+      },
+      "crease": {
+        "ref": "combine32"
+      },
+      "relief": {
+        "ref": "combine38"
+      }
+    }
+  },
+  "fallenStem@1": {
+    "inputs": {
+      "along": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "across": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "id": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "bend": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "bark": {
+        "kind": "field",
+        "unit": "ratio"
+      },
+      "radius": {
+        "kind": "number",
+        "unit": "ratio",
+        "min": 0.002,
+        "max": 0.15
+      }
+    },
+    "body": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine0",
+            "op": "multiply",
+            "left": {
+              "arg": "along"
+            },
+            "right": 2.08
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine1",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": {
+              "ref": "combine0"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine2",
+            "op": "multiply",
+            "left": {
+              "arg": "id"
+            },
+            "right": 0.081
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine3",
+            "op": "subtract",
+            "left": {
+              "ref": "combine2"
+            },
+            "right": 0.041
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine4",
+            "op": "multiply",
+            "left": {
+              "ref": "combine1"
+            },
+            "right": {
+              "ref": "combine3"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine5",
+            "op": "multiply",
+            "left": {
+              "arg": "bend"
+            },
+            "right": 0.01
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine6",
+            "op": "multiply",
+            "left": {
+              "arg": "bark"
+            },
+            "right": 0.002
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine7",
+            "op": "add",
+            "left": {
+              "arg": "across"
+            },
+            "right": {
+              "ref": "combine4"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine8",
+            "op": "add",
+            "left": {
+              "ref": "combine7"
+            },
+            "right": {
+              "ref": "combine5"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine9",
+            "op": "add",
+            "left": {
+              "ref": "combine8"
+            },
+            "right": {
+              "ref": "combine6"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine10",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": 0.32
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine11",
+            "op": "add",
+            "left": 1,
+            "right": {
+              "ref": "combine10"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine12",
+            "op": "multiply",
+            "left": {
+              "arg": "radius"
+            },
+            "right": {
+              "ref": "combine11"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine13",
+            "op": "divide",
+            "left": {
+              "ref": "combine9"
+            },
+            "right": {
+              "ref": "combine12"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine14",
+            "op": "multiply",
+            "left": {
+              "ref": "combine13"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine15",
+            "op": "maximum",
+            "left": {
+              "ref": "combine13"
+            },
+            "right": {
+              "ref": "combine14"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine16",
+            "op": "multiply",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": -1
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine17",
+            "op": "maximum",
+            "left": {
+              "ref": "combine0"
+            },
+            "right": {
+              "ref": "combine16"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth18",
+            "from": {
+              "ref": "combine17"
+            },
+            "low": 1.03,
+            "high": 0.91
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth19",
+            "from": {
+              "ref": "combine15"
+            },
+            "low": 1.34,
+            "high": 0.66
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine20",
+            "op": "multiply",
+            "left": {
+              "ref": "smooth18"
+            },
+            "right": {
+              "ref": "smooth19"
+            }
+          }
+        },
+        {
+          "use": "smooth@1",
+          "options": {
+            "as": "smooth21",
+            "from": {
+              "ref": "combine15"
+            },
+            "low": 1.6,
+            "high": 0.05
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine22",
+            "op": "multiply",
+            "left": {
+              "ref": "smooth18"
+            },
+            "right": {
+              "ref": "smooth21"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine23",
+            "op": "multiply",
+            "left": {
+              "ref": "combine13"
+            },
+            "right": 0.19
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine24",
+            "op": "multiply",
+            "left": {
+              "arg": "bark"
+            },
+            "right": 0.215
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine25",
+            "op": "multiply",
+            "left": {
+              "ref": "combine22"
+            },
+            "right": 0.28
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine26",
+            "op": "add",
+            "left": {
+              "ref": "combine23"
+            },
+            "right": {
+              "ref": "combine24"
+            }
+          }
+        },
+        {
+          "use": "combine@1",
+          "options": {
+            "as": "combine27",
+            "op": "add",
+            "left": {
+              "ref": "combine26"
+            },
+            "right": {
+              "ref": "combine25"
+            }
+          }
+        }
+      ]
+    },
+    "outputs": {
+      "cover": {
+        "ref": "combine20"
+      },
+      "round": {
+        "ref": "combine22"
+      },
+      "stripe": {
+        "ref": "combine27"
+      }
+    }
+  }
+}

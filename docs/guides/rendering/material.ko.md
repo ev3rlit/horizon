@@ -5,7 +5,9 @@
 <a id="graph"></a>
 
 ## Procedural material · 텍스처 IR 작성과 재생
-<!-- everlight {"key":"graph","keywords":["procedural material","material graph","texture IR","procedural texture","텍스처 IR","텍스쳐 IR","절차적 머티리얼","PBR"],"apiRefs":["@everlight/rendering/material#createMaterialGraph","@everlight/rendering/material#packMaterialGraph","@everlight/rendering/material#restoreMaterialGraph","@everlight/rendering/material#bakeMaterial"]} -->
+<!-- everlight {"key":"graph","keywords":["procedural material","material graph","texture IR","procedural texture","텍스처 IR","텍스쳐 IR","절차적 머티리얼","PBR","texture library","texture.definitions","절차적 텍스처 함수","텍스처 평가"],"apiRefs":["@everlight/rendering/material#createMaterialGraph","@everlight/rendering/material#packMaterialGraph","@everlight/rendering/material#restoreMaterialGraph","@everlight/rendering/material#bakeMaterial","@everlight/rendering/texture#definitions"]} -->
+
+[텍스처 함수 표](../../../skills/everlight/references/patterns/material-composition.md)에서 입자와 퇴적, 판재, 도막, 직조와 봉제, 유기물 산포에 필요한 연산을 고릅니다. `@everlight/rendering/texture`를 `texture`로 가져와 `texture.names`로 목록을 보고 `texture.definitions('litterFrame@1', 'fallenStem@1')`의 반환값을 `material.createMaterialGraph`의 `definitions`에 넣습니다. `graph.catalog('fallenStem@1')`에서 입력과 출력 포트를 확인합니다. 정의는 그래프에 직접 포함되므로 기본 재질 호스트에서 다시 열 수 있습니다.
 
 [실행 가능한 시편](../../../skills/everlight/scripts/material.mjs)의 `sample()`은 `materialPrimitives`와 `materialPalette`를 등록합니다. `graph.catalog()`에서 함수의 `use`, 입력 단위, 기본값과 출력 포트를 찾습니다. `as`로 호출에 이름을 붙이고 `{ ref, port }`로 결과를 연결합니다. `surface@1`의 `relief`에는 정규화한 값, `depthM`에는 그 값이 나타내는 깊이 범위를 m 단위로 넣습니다.
 
@@ -27,9 +29,15 @@ node --import tsx skills/everlight/scripts/material.mjs replay "$digest" < "$sam
 <a id="observe"></a>
 
 ## Spatial Analysis · 두 채널의 관계와 잔차
-<!-- everlight {"key":"observe","keywords":["spatial analysis","conditional descriptor","scale residuals","PBR channel correlation","공간 분석","다중 스케일 잔차"],"apiRefs":["@everlight/rendering/material#materialSpatialTile","@everlight/rendering/material#materialSpatialSource","everlight-engine/observation/analysis#profile","everlight-engine/observation/analysis#compile","everlight-engine/observation/analysis#execute","everlight-engine/observation/analysis#conditionalDescriptor","everlight-engine/observation/analysis#scaleResiduals"]} -->
+<!-- everlight {"key":"observe","keywords":["spatial analysis","conditional descriptor","scale residuals","PBR channel correlation","공간 분석","다중 스케일 잔차"],"apiRefs":["@everlight/rendering/material#materialSpatialTile","@everlight/rendering/material#materialSpatialSource","everlight-engine/observation/analysis#profile","everlight-engine/observation/analysis#compile","everlight-engine/observation/analysis#execute","everlight-engine/observation/analysis#conditionalDescriptor","everlight-engine/observation/analysis#scaleResiduals","@everlight/rendering/texture#profile","@everlight/rendering/texture#bind"]} -->
 
-`materialSpatialTile`에서 깊이의 절반을 뺀 높이와 물리 거칠기를 얻습니다. `materialSpatialSource`로 각 채널을 등록하고 분석 프로파일의 슬롯에 연결합니다. 다음 코드는 전체 프로파일에서 상관식만 골라 컴파일합니다.
+`materialSpatialTile`에서 깊이의 절반을 뺀 높이와 물리 거칠기를 얻습니다. `materialSpatialSource`로 각 채널을 등록하고 분석 프로파일의 슬롯에 연결합니다. [텍스처 평가 프로파일](../../../skills/everlight/references/guides/spatial-analysis.md)은 `texture.profile()`로 가져옵니다. `analysis.compile(analysis.request(texture.profile(), ['heightRoughness']))`가 성공하면 `texture.bind(compiled.value, observation)`으로 높이와 거칠기만 연결합니다. `state === 'ok'`일 때 `analysis.execute(compiled.value, bound.bindings)`로 관측합니다. `need`가 나오면 누락된 채널이나 기준면부터 확인합니다.
+
+```sh
+node --import tsx skills/everlight/scripts/texture.mjs compare
+```
+
+이 시편은 군락 마스크 안에서 직조의 거칠기 반응만 반전합니다. 높이·휘도 세 대역의 차이는 0이고 높이·거칠기 상관의 부호가 바뀌어야 합니다. 다음 코드는 더 작은 프로파일에서 상관식만 골라 컴파일합니다.
 
 ```sh
 node --import tsx --input-type=module <<'JS'

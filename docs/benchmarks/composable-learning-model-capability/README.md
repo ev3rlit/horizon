@@ -1,6 +1,8 @@
 # Composable Learning — Model Capability Benchmark
 
-**01~04 결과 공개 · 데님 재합성 · 2027-01-02**
+**01~05 결과 공개 · 2027-01-02 종료**
+
+[생성·평가 사용법](../../guides/rendering/material.ko.md)과 [재합성 가능한 함수](../../../skills/everlight/references/patterns/material-composition.md)를 엔진과 Everlight 스킬에 반영했다. 기존 회차는 당시의 배포본으로 평가했다. 이후 실험에서 새 함수 모음을 제공한다면 엔진·스킬 버전과 사전 제공 범위를 다시 기록한다.
 
 [벤치마크 목록](../README.md) · [실험 절차](protocol.ko.md) · [제작자용 지시문](prompt.ko.txt) · [평가와 기록 양식](evaluation.ko.md) · [01 조건표](round-01.json) · [01 실행 기록](round-01.ko.md) · [01 결과](round-01.results.ko.md) · [측정값 CSV](round-01.metrics.csv)
 
@@ -53,6 +55,26 @@
 
 [04 조건표](round-04.json)의 두 조합으로 데님을 재현했다. [블라인드 비교와 검산](round-04.ko.md) 뒤 사용자는 전체와 봉제선·주름·스티치에서 B, 원단의 미세 질감에서 A를 선호했다. [판정과 별도 합성 시안](round-04.results.ko.md)을 함께 기록했다.
 
+## 05 · Forest Leaves 02
+
+[05 조건표](round-05.json)의 두 조합으로 이끼와 낙엽, 잔가지가 섞인 숲 바닥을 재현한다. [블라인드 비교와 검산](round-05.ko.md)에 색상별 군집과 표면 특성을 비교하는 방법을 기록했다. [사용자 판정과 정량 비교](round-05.results.ko.md)에 잔가지 형태와 색에 대한 피드백도 남겼다.
+
+## 실험에서 엔진으로 옮긴 함수
+
+전체 재질을 완성하는 호출과 특정 이미지의 측정값은 제외했다. 기본 연산만으로 호출할 수 있고 다른 그래프에 연결할 수 있는 정의를 골랐다. 표의 후보 문자는 각 회차의 공개된 배정표를 따른다.
+
+| 원래 제출본 | 선언 파일 | 함수 수 | 다시 쓰는 부분 |
+| --- | --- | ---: | --- |
+| 01 C | [grains.json](../../../packages/rendering/src/features/material/texture/grains.json) | 4 | 입자 단면, 퇴적, 요철과 경사 |
+| 02 C | [timber.json](../../../packages/rendering/src/features/material/texture/timber.json) | 5 | 주기 좌표, 헤링본, 나뭇결과 이음새 |
+| 03 A·B | [coating.json](../../../packages/rendering/src/features/material/texture/coating.json) | 9 | 박리, 균열, 노출과 다공성 표면 |
+| 04 A·B와 사후 합성 | [cloth.json](../../../packages/rendering/src/features/material/texture/cloth.json) | 10 | 실, 봉제, 주름, 염색과 결 분리 |
+| 05 A·B | [scatter.json](../../../packages/rendering/src/features/material/texture/scatter.json) | 6 | 국소 좌표, 이끼, 잎과 줄기 |
+
+기존 제출본과 데님 합성본 9개에서 선택된 정의를 같은 이름의 라이브러리 정의로 교체했다. 원래 정의와의 데이터 일치, 번들 판 일치, 같은 면적에서 CPU로 구운 16²의 네 평면 일치를 확인했다. 작은 격자에서의 재생 호환성 확인이며 고해상도 품질을 다시 평가하지 않았다.
+
+원본과 로컬 제출본 없이도 `node --import tsx --test tests/texture-foundation.test.mjs`로 각 함수의 개별 호출, 직렬화와 재생, 관측식 재합성, 입력 누락 및 마스크 외부 보존을 검산한다. [실행 시편](../../../skills/everlight/scripts/texture.mjs)은 04의 미세 결을 05의 군락 마스크 안에만 적용한다.
+
 ## 다른 기록과의 관계
 
 - [Composable Learning](../../features/composable-learning/proposal.ko.md)과 [Spatial Analysis](../../features/spatial-analysis/proposal.ko.md)는 이번에 고정한 엔진 역량이다. [Everlight 스킬](../../../skills/everlight/SKILL.md)은 모든 제작자에게 동일하게 제공한다.
@@ -67,5 +89,6 @@
 | 02 | 동일 엔진·스킬, 헤링본 마루, 4개 조합 | [모델 공개와 사용자 선호](round-02.results.ko.md) · [측정값 CSV](round-02.metrics.csv) |
 | 03 | 동일 엔진·스킬, 페인트 벽, 2개 조합 | [모델 공개와 사용자 선호](round-03.results.ko.md) · [측정값 CSV](round-03.metrics.csv) |
 | 04 | 동일 엔진·스킬, 데님, 2개 조합 | [데님 결과](round-04.results.ko.md) |
+| 05 | 동일 엔진·스킬, 숲 바닥, 2개 조합 | [숲 바닥 결과](round-05.results.ko.md) · [측정값 CSV](round-05.metrics.csv) |
 
 추가 반복과 모델 간 인계는 별도 회차로 설계한다.

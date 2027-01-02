@@ -10,6 +10,7 @@
     "./features": "./src/features/index.ts",
     "./execution": "./src/features/field/execution.ts",
     "./material": "./src/features/material/index.ts",
+    "./texture": "./src/features/material/texture/index.ts",
     "./geometry-build": "./src/virtual/builder.ts",
     "./host": "./src/host/index.ts",
     "./representation": "./src/representation/index.ts",

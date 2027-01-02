@@ -1065,6 +1065,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **절차적 텍스처 제작을 Everlight 스킬에 통합(2027-01-02).** 독립된 작업 세션에서도 동일한 도구로 재질을 만들고 검증할 수 있도록 단일 스킬에 [재질 IR 작성](../../skills/everlight/references/guides/procedural-material.md), 공간 관측, 함수 재합성, GPU 실행과 [원본 없는 재생](../../skills/everlight/references/verification/material-reconstruction.md)을 연결했다. 공통 시편은 채널 관계만 검산한다. 특정 재질의 해법을 미리 제공하지 않고 제작자가 관측과 사용자 피드백에 따라 가설과 함수를 고른다.
 
+**텍스처 실험 마무리와 재사용 범위(2027-01-02).** 사용자는 [다섯 재질 비교](../benchmarks/composable-learning-model-capability/README.md)를 여기서 마치고 생성·평가 방법과 재사용 가능한 함수만 엔진 기반으로 제공하기로 했다. [텍스처 함수 선택과 재합성](../../skills/everlight/references/patterns/material-composition.md), [관측 프로파일](../../skills/everlight/references/guides/spatial-analysis.md), [사용자 피드백 반영](../../skills/everlight/references/guides/composable-learning.md)을 기존 Everlight 스킬에 남겼다. 원본 이미지·완성 재질·평가 순위는 기본 라이브러리에서 제외한다. 판정 당시의 고정 배포본과 이후의 함수 라이브러리를 구분한다.
+
 **스킬 개발과 검증 요청(2026-12-27).** [04A 행동 기록](../features/api-document/v2/discovery.ko.md)에서 에이전트가 도움말 이후 예제 조회로 이어가지 않았다. [엔진 사용법 찾기](../../rules/engine-usage/README.md)에 단일 [Everlight 스킬](../../skills/everlight/SKILL.md)을 연결했다. 단서에 따라 가이드·API·예제에서 시작하며 기존 CLI의 상세 결과는 필요한 범위로 요약한다. [검증 기록](../features/engine-skills/validation.ko.md)에서 스킬 발견, 과제 실행과 비교 효과를 구분한다.
 
 **가이드 검색과 제작 노하우 결정(2026-12-29).** 가이드 검색이 언어 간 자동 변환을 지원하지 않아 [엔진 사용법 찾기](../../rules/engine-usage/README.md)와 Everlight 스킬에서 짧은 영어 기술어를 먼저 쓴다. [VAST WILDERNESS](../guides/rendering/wilderness.ko.md)의 배치·최적화 판단 기준은 필요한 메모에서 골라 읽고, 공용 API와 장면 전용 정책, 기록 장치 제출과 실기 측정을 구분한다.
