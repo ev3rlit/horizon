@@ -1,6 +1,6 @@
 # Composable Learning — Model Capability Benchmark
 
-**01·02·03 결과 공개 · 2027-01-02**
+**01~04 결과 공개 · 데님 재합성 · 2027-01-02**
 
 [벤치마크 목록](../README.md) · [실험 절차](protocol.ko.md) · [제작자용 지시문](prompt.ko.txt) · [평가와 기록 양식](evaluation.ko.md) · [01 조건표](round-01.json) · [01 실행 기록](round-01.ko.md) · [01 결과](round-01.results.ko.md) · [측정값 CSV](round-01.metrics.csv)
 
@@ -49,6 +49,10 @@
 
 [03 조건표](round-03.json)의 두 조합으로 페인트가 벗겨진 콘크리트 벽을 재현한다. [블라인드 비교와 검산](round-03.ko.md)에 원본 조건과 손상 영역의 관측 방법을 기록한다.
 
+## 04 · Denim Fabric
+
+[04 조건표](round-04.json)의 두 조합으로 데님을 재현했다. [블라인드 비교와 검산](round-04.ko.md) 뒤 사용자는 전체와 봉제선·주름·스티치에서 B, 원단의 미세 질감에서 A를 선호했다. [판정과 별도 합성 시안](round-04.results.ko.md)을 함께 기록했다.
+
 ## 다른 기록과의 관계
 
 - [Composable Learning](../../features/composable-learning/proposal.ko.md)과 [Spatial Analysis](../../features/spatial-analysis/proposal.ko.md)는 이번에 고정한 엔진 역량이다. [Everlight 스킬](../../../skills/everlight/SKILL.md)은 모든 제작자에게 동일하게 제공한다.
@@ -62,5 +66,6 @@
 | 01 | 엔진·스킬·입력 고정, 독립 실행 환경 7개 검산 | [7개 조합의 모델 배정과 사용자 선호 비교](round-01.results.ko.md) |
 | 02 | 동일 엔진·스킬, 헤링본 마루, 4개 조합 | [모델 공개와 사용자 선호](round-02.results.ko.md) · [측정값 CSV](round-02.metrics.csv) |
 | 03 | 동일 엔진·스킬, 페인트 벽, 2개 조합 | [모델 공개와 사용자 선호](round-03.results.ko.md) · [측정값 CSV](round-03.metrics.csv) |
+| 04 | 동일 엔진·스킬, 데님, 2개 조합 | [데님 결과](round-04.results.ko.md) |
 
 추가 반복과 모델 간 인계는 별도 회차로 설계한다.

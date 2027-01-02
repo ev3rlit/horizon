@@ -13,9 +13,10 @@ if (separate)
     ['Diffuse', 'nor_gl', 'AO', 'Rough', 'Displacement'],
   )
 const peak = separate ? 65535 : 255
-const decoded = reference.maps.map(({ file, sha256, side }) => {
+const decoded = reference.maps.map(({ file, sha256, side, bits }) => {
   const f = join(src, file)
   assert.equal(createHash('sha256').update(readFileSync(f)).digest('hex'), sha256)
+  const eightBit = bits === 8 || !separate
   const buffer = execFileSync(
     'ffmpeg',
     [
@@ -27,12 +28,16 @@ const decoded = reference.maps.map(({ file, sha256, side }) => {
       '-f',
       'rawvideo',
       '-pix_fmt',
-      separate ? 'rgb48le' : 'rgb24',
+      eightBit ? 'rgb24' : 'rgb48le',
       'pipe:1',
     ],
     { maxBuffer: 32 * 1024 ** 2 },
   )
-  const values = separate ? new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.length / 2) : buffer
+  const values = !separate
+    ? buffer
+    : eightBit
+      ? Uint16Array.from(buffer, (x) => x * 257)
+      : new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.length / 2)
   assert.equal(values.length, side * side * 3)
   return { values, side }
 })

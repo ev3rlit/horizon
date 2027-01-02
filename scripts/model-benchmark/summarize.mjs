@@ -128,21 +128,26 @@ for (const row of order) {
     samples.map((k) => [k, observation(item + '/maps/' + k + '.json')]),
   )
   const initialComparison = {}
-  if (plan.round === '03') {
-    statistics['512-0'].wall = read(item + '/maps/wall.json')
+  if (['03', '04'].includes(plan.round)) {
+    const kind = plan.round === '04' ? 'denim' : 'wall'
+    statistics['512-0'][kind] = read(item + '/maps/' + kind + '.json')
     if (initial) {
-      const first = read(item + '/first/wall.json')
-      const last = statistics['512-0'].wall
-      assert.equal(first.cut, last.cut)
+      const first = read(item + '/first/' + kind + '.json')
+      const last = statistics['512-0'][kind]
+      assert.deepEqual(first.target, last.target)
       for (const key of Object.keys(first.delta)) {
         if (first.delta[key] == null || last.delta[key] == null) continue
         const before = Math.abs(first.delta[key]),
           after = Math.abs(last.delta[key])
-        initialComparison['wall.' + key] = { initial: before, final: after, reduction: before - after }
+        initialComparison[kind + '.' + key] = {
+          initial: before,
+          final: after,
+          reduction: before - after,
+        }
       }
     }
   }
-  if (['02', '03'].includes(plan.round)) {
+  if (['02', '03', '04'].includes(plan.round)) {
     const pattern = (folder) => {
       const channels = read(item + '/' + folder + '/pattern.json')
       assert.equal(channels.side, 512)

@@ -1,0 +1,100 @@
+{
+  "round": "04",
+  "engineCommit": "56a04c38d487b13abd1633c90b7f51054c1b9f99",
+  "skillDigest": "5ff74e6b93b2ca64ff80d1894a36871d076da7cbf4912e4f8af2dddf0e6e4257",
+  "conditions": [
+    {
+      "id": "01",
+      "model": "gpt-6.1-terra",
+      "effort": "max"
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.3-astra",
+      "effort": "medium"
+    }
+  ],
+  "reference": {
+    "id": "denim_fabric",
+    "name": "Denim Fabric",
+    "extentM": [
+      0.1,
+      0.1
+    ],
+    "heightRangeM": 0.0013,
+    "maps": [
+      {
+        "file": "denim_fabric_diff_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "45bb6b6e6cc1aa8b558c49a8408fa4a720871fcd3c4cddc1b9ebe77ec7781309",
+        "channels": "sRGB",
+        "kind": "Diffuse",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric/denim_fabric_diff_1k.png"
+      },
+      {
+        "file": "denim_fabric_nor_gl_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "4f79950c299e972f0fd3edaa5a6c0cdb625ae7c413c1b90e8da51d9cff7ae685",
+        "channels": "tangent XYZ Y up",
+        "kind": "nor_gl",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric/denim_fabric_nor_gl_1k.png"
+      },
+      {
+        "file": "denim_fabric_ao_1k.png",
+        "side": 1024,
+        "bits": 16,
+        "sha256": "ca00f61b1fdb95754b432798d794332170231d2b1dbe8aa3fc0dc51ba86c7706",
+        "channels": "R",
+        "kind": "AO",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric/denim_fabric_ao_1k.png"
+      },
+      {
+        "file": "denim_fabric_rough_1k.png",
+        "side": 1024,
+        "bits": 8,
+        "sha256": "59522ca847bebb9ecc046738f48cb5abb1a6a2786bc38a41328d6a24586f51dc",
+        "channels": "R",
+        "kind": "Rough",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric/denim_fabric_rough_1k.png"
+      },
+      {
+        "file": "denim_fabric_disp_1k.png",
+        "side": 1024,
+        "bits": 16,
+        "sha256": "a89ba29633bc9a8f8d1ec38911e5448ee30b003b155fa6e7a68decf01addffe2",
+        "channels": "R",
+        "kind": "Displacement",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric/denim_fabric_disp_1k.png"
+      }
+    ]
+  },
+  "budget": {
+    "runsPerCondition": 1,
+    "wallMinutesPerRun": 30,
+    "maxCandidatesIncludingInitial": 8,
+    "finalSubmissionsPerRun": 1,
+    "earlyStop": true
+  },
+  "evaluation": {
+    "primarySide": 512,
+    "additionalSides": [
+      256,
+      1024
+    ],
+    "primarySeed": "submitted",
+    "additionalSeedOffsetsAtPrimarySide": [
+      1,
+      2
+    ],
+    "samplesPerTexel": 1,
+    "lights": [
+      "diffuse",
+      "directional",
+      "hdri"
+    ]
+  },
+  "evaluationDigest": "80d46c2ec152ade60b1ffa2389c049566116c33fc4bdef1413e3da6e39631a76",
+  "taskDigest": "1a22b7eaf65bc1d3fd823375d544d751a82959e7512441e3d997133d14d39972"
+}
