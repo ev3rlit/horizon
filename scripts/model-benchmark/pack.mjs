@@ -1,0 +1,50 @@
+// The file served to reviewers contains only randomized labels, rendered views and the ballot.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { randomInt, randomBytes } from 'node:crypto'
+import assert from 'node:assert/strict'
+const [root, ...cases] = process.argv.slice(2)
+assert.ok(cases.length > 0 && cases.length <= 7 && cases.length === new Set(cases).size)
+const dir = join(root, 'private'),
+  screen = join(root, 'blind')
+mkdirSync(screen, { recursive: true })
+const key = join(dir, 'assignment.json')
+if (!existsSync(key)) {
+  for (let n = cases.length; n > 1; n--) {
+    const j = randomInt(n)
+    ;[cases[n - 1], cases[j]] = [cases[j], cases[n - 1]]
+  }
+  const ids = Object.fromEntries(cases.map((name, i) => [String.fromCharCode(65 + i), name]))
+  writeFileSync(key, JSON.stringify({ id: randomBytes(8).toString('hex'), ids }), {
+    flag: 'wx',
+    mode: 0o600,
+  })
+}
+const { id, ids } = JSON.parse(readFileSync(key))
+assert.deepEqual(Object.values(ids).sort(), cases.toSorted())
+const items = {}
+for (const [label, name] of Object.entries({ ref: 'ref', ...ids })) {
+  const entry = (items[label] = {})
+  for (const side of [512, 1024])
+    for (const kind of [
+      'diffuse',
+      'directional',
+      'hdri',
+      'oblique',
+      'color',
+      'normal',
+      'height',
+      'roughness',
+    ]) {
+      const code = side + '-' + kind
+      const bytes = readFileSync(join(dir, 'rendered', name, code + '.webp'))
+      assert.ok(bytes.length > 40 && bytes.toString('ascii', 8, 12) === 'WEBP')
+      entry[code] = bytes.toString('base64')
+    }
+}
+const template = readFileSync(new URL('./blind.html', import.meta.url), 'utf8')
+const html = template.replaceAll('__SERIES__', id).replace('__ASSETS__', JSON.stringify(items))
+for (const name of cases) assert.ok(!html.includes(name))
+assert.ok(!/gpt-6|astra|terra |luna |6\.2-sol|private\/|rollout/i.test(template))
+writeFileSync(join(screen, 'index.html'), html)
+console.log('Blind review ready', cases.length, Buffer.byteLength(html))

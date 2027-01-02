@@ -1,8 +1,8 @@
 # Composable Learning — Model Capability Benchmark
 
-**설계안 · 2027-01-02 · 실행 0/7**
+**01 결과 공개 · 사용자 선호와 정량 비교 · 2027-01-02**
 
-[벤치마크 목록](../README.md) · [실험 절차](protocol.ko.md) · [제작자용 지시문](prompt.ko.txt) · [평가와 기록 양식](evaluation.ko.md) · [01 조건표](round-01.json)
+[벤치마크 목록](../README.md) · [실험 절차](protocol.ko.md) · [제작자용 지시문](prompt.ko.txt) · [평가와 기록 양식](evaluation.ko.md) · [01 조건표](round-01.json) · [01 실행 기록](round-01.ko.md) · [01 결과](round-01.results.ko.md) · [측정값 CSV](round-01.metrics.csv)
 
 같은 Everlight와 같은 과제를 받은 AI가 **무엇을 관측하고, 어떤 함수를 선택하며, 실패한 시도를 어떻게 고쳐 나가는가?** 완성된 재질과 그 결과를 만든 과정을 함께 비교한다. 제작자는 공통 스킬에서 도구를 찾아 스스로 실험하고, 평가자는 제출이 끝난 뒤 동일한 기준으로 다시 실행한다.
 
@@ -43,14 +43,14 @@
 
 ## 다른 기록과의 관계
 
-- [Composable Learning](../../features/composable-learning/proposal.ko.md)과 [Spatial Analysis](../../features/spatial-analysis/proposal.ko.md)는 이번에 고정할 엔진 역량이다. [Everlight 스킬](../../../skills/everlight/SKILL.md)은 모든 제작자에게 동일하게 제공한다.
+- [Composable Learning](../../features/composable-learning/proposal.ko.md)과 [Spatial Analysis](../../features/spatial-analysis/proposal.ko.md)는 이번에 고정한 엔진 역량이다. [Everlight 스킬](../../../skills/everlight/SKILL.md)은 모든 제작자에게 동일하게 제공한다.
 - [기존 04A](../../features/spatial-analysis/improvement.ko.md)는 관측 방식에 따른 차이를 비교했다. 여기서는 관측 방법을 자유롭게 선택하게 한다. 과거 점수와 이번 결과를 합산하지 않는다.
-- [지속 평가 벤치마크](../../features/benchmark/README.md)의 제출 보존과 독립 판정 원칙을 참고한다. 이 회차에는 엔진을 수정하거나 그 평가 도구를 새로 구현하는 작업이 없다.
+- [지속 평가 벤치마크](../../features/benchmark/README.md)의 제출 보존과 독립 판정 원칙을 참고한다. 이번 회차의 재생·판정 스크립트는 제품 엔진과 분리했다.
 
 ## 진행 기록
 
 | 회차 | 준비 상태 | 결과 |
 | --- | --- | --- |
-| 01 | 모델 조합과 로컬 맵 확인. 실행용 엔진·스킬 판, 격리 검산과 평가 설정 동결은 실행 전 작업이다. | 미실행 · 제출물과 사용자 평점 없음 |
+| 01 | 엔진·스킬·입력 고정, 독립 실행 환경 7개 검산 | [7개 조합의 모델 배정과 사용자 선호 비교](round-01.results.ko.md) |
 
-결과를 공개할 때는 조건별 비교표, 익명 판정, 과정에서 확인한 차이와 엔진 개선 후보를 이 표에서 연결한다. 추가 반복과 모델 간 인계는 별도 회차로 설계한다.
+추가 반복과 모델 간 인계는 별도 회차로 설계한다.
